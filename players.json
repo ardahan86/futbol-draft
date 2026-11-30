@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Futbol_Arena_oyuncu_duzenleme",
-  "playersCount": 365,
+  "playersCount": 300,
   "players": [
     {
       "id": "galatasaray-ugurcan-cakr",
@@ -84,16 +84,6 @@
       "overall": 75
     },
     {
-      "id": "galatasaray-eren-elmal",
-      "club": "Galatasaray",
-      "shirtNumber": 10,
-      "name": "Eren Elmalı",
-      "position": "Sol bek",
-      "attack": 72,
-      "defense": 69,
-      "overall": 75
-    },
-    {
       "id": "galatasaray-lucas-torreira",
       "club": "Galatasaray",
       "shirtNumber": 12,
@@ -132,16 +122,6 @@
       "attack": 80,
       "defense": 1,
       "overall": 82
-    },
-    {
-      "id": "galatasaray-ilkay-gundogan",
-      "club": "Galatasaray",
-      "shirtNumber": 14,
-      "name": "İlkay Gündoğan",
-      "position": "Ofansif orta saha",
-      "attack": 80,
-      "defense": 1,
-      "overall": 78
     },
     {
       "id": "galatasaray-leroy-sane",
@@ -244,16 +224,6 @@
       "overall": 80
     },
     {
-      "id": "fenerbahce-tark-cetin",
-      "club": "Fenerbahçe",
-      "shirtNumber": 3,
-      "name": "Jayden Oosterwolde",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 75,
-      "overall": 76
-    },
-    {
       "id": "fenerbahce-kojo-peprah-oppong",
       "club": "Fenerbahçe",
       "shirtNumber": 9,
@@ -272,16 +242,6 @@
       "attack": 71,
       "defense": 73,
       "overall": 77
-    },
-    {
-      "id": "fenerbahce-mert-muldur",
-      "club": "Fenerbahçe",
-      "shirtNumber": 7,
-      "name": "Mert Müldür",
-      "position": "Sağ bek",
-      "attack": 65,
-      "defense": 70,
-      "overall": 73
     },
     {
       "id": "fenerbahce-levent-mercan",
@@ -344,16 +304,6 @@
       "overall": 82
     },
     {
-      "id": "fenerbahce-irfan-can-kahveci",
-      "club": "Fenerbahçe",
-      "shirtNumber": 15,
-      "name": "İrfan Can Kahveci",
-      "position": "Ofansif orta saha",
-      "attack": 75,
-      "defense": 1,
-      "overall": 74
-    },
-    {
       "id": "fenerbahce-kerem-akturkoglu",
       "club": "Fenerbahçe",
       "shirtNumber": 17,
@@ -362,16 +312,6 @@
       "attack": 75,
       "defense": 1,
       "overall": 79
-    },
-    {
-      "id": "fenerbahce-dorgeles-nene",
-      "club": "Fenerbahçe",
-      "shirtNumber": 19,
-      "name": "Dorgeles Nene",
-      "position": "Sol kanat",
-      "attack": 69,
-      "defense": 1,
-      "overall": 75
     },
     {
       "id": "fenerbahce-mason-greenwood",
@@ -392,16 +332,6 @@
       "attack": 82,
       "defense": 1,
       "overall": 82
-    },
-    {
-      "id": "fenerbahce-yigit-efe-demir",
-      "club": "Fenerbahçe",
-      "shirtNumber": 8,
-      "name": "Vedat Muriqi",
-      "position": "Santrfor",
-      "attack": 83,
-      "defense": 1,
-      "overall": 81
     },
     {
       "id": "besiktas-alexander-nubel",
@@ -454,16 +384,6 @@
       "overall": 74
     },
     {
-      "id": "besiktas-yasin-ozcan",
-      "club": "Beşiktaş",
-      "shirtNumber": 11,
-      "name": "Yasin Özcan",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 70,
-      "overall": 70
-    },
-    {
       "id": "besiktas-michael-murillo",
       "club": "Beşiktaş",
       "shirtNumber": 4,
@@ -472,16 +392,6 @@
       "attack": 70,
       "defense": 69,
       "overall": 74
-    },
-    {
-      "id": "besiktas-taylan-bulut",
-      "club": "Beşiktaş",
-      "shirtNumber": 5,
-      "name": "Taylan Bulut",
-      "position": "Sağ bek",
-      "attack": 59,
-      "defense": 62,
-      "overall": 67
     },
     {
       "id": "besiktas-rdvan-ylmaz",
@@ -512,16 +422,6 @@
       "attack": 1,
       "defense": 1,
       "overall": 82
-    },
-    {
-      "id": "besiktas-fabio-miretti",
-      "club": "Beşiktaş",
-      "shirtNumber": 18,
-      "name": "Fabio Miretti",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 75
     },
     {
       "id": "besiktas-wilfred-ndidi",
@@ -564,16 +464,6 @@
       "overall": 77
     },
     {
-      "id": "besiktas-emir-yasar",
-      "club": "Beşiktaş",
-      "shirtNumber": 3,
-      "name": "Milot Rashica",
-      "position": "Sağ kanat",
-      "attack": 71,
-      "defense": 1,
-      "overall": 74
-    },
-    {
       "id": "besiktas-leandro-trossard",
       "club": "Beşiktaş",
       "shirtNumber": 16,
@@ -592,16 +482,6 @@
       "attack": 84,
       "defense": 1,
       "overall": 81
-    },
-    {
-      "id": "besiktas-hyeongyu-oh",
-      "club": "Beşiktaş",
-      "shirtNumber": 19,
-      "name": "Hyeongyu Oh",
-      "position": "Santrfor",
-      "attack": 75,
-      "defense": 1,
-      "overall": 75
     },
     {
       "id": "trabzonspor-andre-onana",
@@ -654,16 +534,6 @@
       "overall": 72
     },
     {
-      "id": "trabzonspor-cenk-ozkacar",
-      "club": "Trabzonspor",
-      "shirtNumber": 6,
-      "name": "Cenk Özkacar",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 71,
-      "overall": 72
-    },
-    {
       "id": "trabzonspor-wagner-pina",
       "club": "Trabzonspor",
       "shirtNumber": 8,
@@ -704,16 +574,6 @@
       "overall": 82
     },
     {
-      "id": "trabzonspor-batista-mendy",
-      "club": "Trabzonspor",
-      "shirtNumber": 11,
-      "name": "Batista Mendy",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 75
-    },
-    {
       "id": "trabzonspor-benjamin-bouchouari",
       "club": "Trabzonspor",
       "shirtNumber": 15,
@@ -722,16 +582,6 @@
       "attack": 1,
       "defense": 1,
       "overall": 75
-    },
-    {
-      "id": "trabzonspor-okay-yokuslu",
-      "club": "Trabzonspor",
-      "shirtNumber": 12,
-      "name": "Okay Yokuşlu",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 72
     },
     {
       "id": "trabzonspor-ozan-tufan",
@@ -774,16 +624,6 @@
       "overall": 76
     },
     {
-      "id": "trabzonspor-ruslan-malinovskyi",
-      "club": "Trabzonspor",
-      "shirtNumber": 16,
-      "name": "Noah Saviolo",
-      "position": "Sol kanat",
-      "attack": 62,
-      "defense": 1,
-      "overall": 69
-    },
-    {
       "id": "trabzonspor-paul-onuachu",
       "club": "Trabzonspor",
       "shirtNumber": 20,
@@ -792,16 +632,6 @@
       "attack": 78,
       "defense": 1,
       "overall": 77
-    },
-    {
-      "id": "trabzonspor-ahmet-dogan-yldrm",
-      "club": "Trabzonspor",
-      "shirtNumber": 2,
-      "name": "Franculino",
-      "position": "Santrfor",
-      "attack": 73,
-      "defense": 1,
-      "overall": 74
     },
     {
       "id": "barcelona-joan-garcia",
@@ -864,16 +694,6 @@
       "overall": 85
     },
     {
-      "id": "barcelona-dominik-livakovic",
-      "club": "Barcelona",
-      "shirtNumber": 3,
-      "name": "Xavi Espart",
-      "position": "Sağ bek",
-      "attack": 64,
-      "defense": 64,
-      "overall": 67
-    },
-    {
       "id": "barcelona-joao-cancelo",
       "club": "Barcelona",
       "shirtNumber": 5,
@@ -922,16 +742,6 @@
       "attack": 1,
       "defense": 1,
       "overall": 86
-    },
-    {
-      "id": "barcelona-gavi",
-      "club": "Barcelona",
-      "shirtNumber": 13,
-      "name": "Gavi",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 83
     },
     {
       "id": "barcelona-fermin-lopez",
@@ -1054,16 +864,6 @@
       "overall": 83
     },
     {
-      "id": "real-madrid-dean-huijsen",
-      "club": "Real Madrid",
-      "shirtNumber": 4,
-      "name": "Dean Huijsen",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 82,
-      "overall": 81
-    },
-    {
       "id": "real-madrid-trent-alexander-arnold",
       "club": "Real Madrid",
       "shirtNumber": 8,
@@ -1092,16 +892,6 @@
       "attack": 79,
       "defense": 84,
       "overall": 86
-    },
-    {
-      "id": "real-madrid-ferland-mendy",
-      "club": "Real Madrid",
-      "shirtNumber": 11,
-      "name": "Álvaro Carreras",
-      "position": "Sol bek",
-      "attack": 77,
-      "defense": 75,
-      "overall": 81
     },
     {
       "id": "real-madrid-federico-valverde",
@@ -1254,26 +1044,6 @@
       "overall": 82
     },
     {
-      "id": "inter-benjamin-pavard",
-      "club": "Inter",
-      "shirtNumber": 6,
-      "name": "Benjamin Pavard",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 81,
-      "overall": 80
-    },
-    {
-      "id": "inter-yann-aurel-bisseck",
-      "club": "Inter",
-      "shirtNumber": 7,
-      "name": "Yann-Aurel Bisseck",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 77,
-      "overall": 78
-    },
-    {
       "id": "inter-denzel-dumfries",
       "club": "Inter",
       "shirtNumber": 9,
@@ -1282,16 +1052,6 @@
       "attack": 71,
       "defense": 76,
       "overall": 80
-    },
-    {
-      "id": "inter-luis-henrique",
-      "club": "Inter",
-      "shirtNumber": 18,
-      "name": "Luis Henrique",
-      "position": "Sağ bek",
-      "attack": 72,
-      "defense": 1,
-      "overall": 77
     },
     {
       "id": "inter-federico-dimarco",
@@ -1352,26 +1112,6 @@
       "attack": 1,
       "defense": 1,
       "overall": 80
-    },
-    {
-      "id": "inter-petar-sucic",
-      "club": "Inter",
-      "shirtNumber": 15,
-      "name": "Petar Sučić",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 78
-    },
-    {
-      "id": "inter-raffaele-di-gennaro",
-      "club": "Inter",
-      "shirtNumber": 3,
-      "name": "Andy Diouf",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 76
     },
     {
       "id": "inter-henrikh-mkhitaryan",
@@ -1454,16 +1194,6 @@
       "overall": 81
     },
     {
-      "id": "psg-illia-zabarnyi",
-      "club": "PSG",
-      "shirtNumber": 7,
-      "name": "Illia Zabarnyi",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 81,
-      "overall": 80
-    },
-    {
       "id": "psg-achraf-hakimi",
       "club": "PSG",
       "shirtNumber": 4,
@@ -1534,16 +1264,6 @@
       "overall": 83
     },
     {
-      "id": "psg-maghnes-akliouche",
-      "club": "PSG",
-      "shirtNumber": 15,
-      "name": "Maghnes Akliouche",
-      "position": "Ofansif orta saha",
-      "attack": 80,
-      "defense": 1,
-      "overall": 81
-    },
-    {
       "id": "psg-senny-mayulu",
       "club": "PSG",
       "shirtNumber": 16,
@@ -1552,6 +1272,16 @@
       "attack": 75,
       "defense": 1,
       "overall": 79
+    },
+    {
+      "id": "psg-maghnes-akliouche",
+      "club": "PSG",
+      "shirtNumber": 15,
+      "name": "Maghnes Akliouche",
+      "position": "Sağ kanat",
+      "attack": 80,
+      "defense": 1,
+      "overall": 81
     },
     {
       "id": "psg-desire-doue",
@@ -1572,16 +1302,6 @@
       "attack": 84,
       "defense": 1,
       "overall": 89
-    },
-    {
-      "id": "psg-alessandro-longoni",
-      "club": "PSG",
-      "shirtNumber": 3,
-      "name": "Mika Godts",
-      "position": "Sol kanat",
-      "attack": 71,
-      "defense": 1,
-      "overall": 78
     },
     {
       "id": "psg-ousmane-dembele",
@@ -1652,16 +1372,6 @@
       "attack": 1,
       "defense": 84,
       "overall": 83
-    },
-    {
-      "id": "bayern-munih-hiroki-ito",
-      "club": "Bayern Münih",
-      "shirtNumber": 7,
-      "name": "Hiroki Ito",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 80,
-      "overall": 78
     },
     {
       "id": "bayern-munih-konrad-laimer",
@@ -1754,16 +1464,6 @@
       "overall": 83
     },
     {
-      "id": "bayern-munih-sacha-boey",
-      "club": "Bayern Münih",
-      "shirtNumber": 9,
-      "name": "Lennart Karl",
-      "position": "Ofansif orta saha",
-      "attack": 73,
-      "defense": 1,
-      "overall": 77
-    },
-    {
       "id": "bayern-munih-michael-olise",
       "club": "Bayern Münih",
       "shirtNumber": 18,
@@ -1854,16 +1554,6 @@
       "overall": 85
     },
     {
-      "id": "manchester-city-abdukodir-khusanov",
-      "club": "Manchester City",
-      "shirtNumber": 8,
-      "name": "Abdukodir Khusanov",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 83,
-      "overall": 82
-    },
-    {
       "id": "manchester-city-matheus-nunes",
       "club": "Manchester City",
       "shirtNumber": 10,
@@ -1872,16 +1562,6 @@
       "attack": 80,
       "defense": 78,
       "overall": 83
-    },
-    {
-      "id": "manchester-city-vitor-reis",
-      "club": "Manchester City",
-      "shirtNumber": 7,
-      "name": "Rico Lewis",
-      "position": "Sağ bek",
-      "attack": 74,
-      "defense": 74,
-      "overall": 77
     },
     {
       "id": "manchester-city-nico-o-reilly",
@@ -2104,42 +1784,22 @@
       "overall": 88
     },
     {
-      "id": "arsenal-bruno-guimaraes",
+      "id": "arsenal-martin-degaard",
       "club": "Arsenal",
-      "shirtNumber": 15,
-      "name": "Bruno Guimarães",
+      "shirtNumber": 12,
+      "name": "Martin Ødegaard",
       "position": "Merkez orta saha",
       "attack": 1,
       "defense": 1,
       "overall": 86
     },
     {
-      "id": "arsenal-martin-zubimendi",
+      "id": "arsenal-bruno-guimaraes",
       "club": "Arsenal",
-      "shirtNumber": 13,
-      "name": "Martín Zubimendi",
+      "shirtNumber": 15,
+      "name": "Bruno Guimarães",
       "position": "Merkez orta saha",
       "attack": 1,
-      "defense": 1,
-      "overall": 84
-    },
-    {
-      "id": "arsenal-mikel-merino",
-      "club": "Arsenal",
-      "shirtNumber": 14,
-      "name": "Mikel Merino",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 83
-    },
-    {
-      "id": "arsenal-martin-degaard",
-      "club": "Arsenal",
-      "shirtNumber": 12,
-      "name": "Martin Ødegaard",
-      "position": "Ofansif orta saha",
-      "attack": 88,
       "defense": 1,
       "overall": 86
     },
@@ -2254,16 +1914,6 @@
       "overall": 79
     },
     {
-      "id": "liverpool-jeremy-jacquet",
-      "club": "Liverpool",
-      "shirtNumber": 7,
-      "name": "Jérémy Jacquet",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 77,
-      "overall": 77
-    },
-    {
       "id": "liverpool-jeremie-frimpong",
       "club": "Liverpool",
       "shirtNumber": 11,
@@ -2272,16 +1922,6 @@
       "attack": 74,
       "defense": 72,
       "overall": 81
-    },
-    {
-      "id": "liverpool-conor-bradley",
-      "club": "Liverpool",
-      "shirtNumber": 10,
-      "name": "Conor Bradley",
-      "position": "Sağ bek",
-      "attack": 71,
-      "defense": 76,
-      "overall": 79
     },
     {
       "id": "liverpool-milos-kerkez",
@@ -2444,10 +2084,10 @@
       "overall": 82
     },
     {
-      "id": "atletico-madrid-robin-le-normand",
+      "id": "atletico-madrid-marc-pubill",
       "club": "Atlético Madrid",
-      "shirtNumber": 6,
-      "name": "Robin Le Normand",
+      "shirtNumber": 7,
+      "name": "Marc Pubill",
       "position": "Stoper",
       "attack": 1,
       "defense": 81,
@@ -2462,16 +2102,6 @@
       "attack": 80,
       "defense": 79,
       "overall": 85
-    },
-    {
-      "id": "atletico-madrid-marc-pubill",
-      "club": "Atlético Madrid",
-      "shirtNumber": 7,
-      "name": "Marc Pubill",
-      "position": "Sağ bek",
-      "attack": 71,
-      "defense": 81,
-      "overall": 81
     },
     {
       "id": "atletico-madrid-alejandro-grimaldo",
@@ -2514,24 +2144,14 @@
       "overall": 81
     },
     {
-      "id": "atletico-madrid-johnny-cardoso",
+      "id": "atletico-madrid-kang-in-lee",
       "club": "Atlético Madrid",
-      "shirtNumber": 13,
-      "name": "Johnny Cardoso",
-      "position": "Merkez orta saha",
-      "attack": 1,
+      "shirtNumber": 16,
+      "name": "Kang-in Lee",
+      "position": "Ofansif orta saha",
+      "attack": 81,
       "defense": 1,
       "overall": 80
-    },
-    {
-      "id": "atletico-madrid-obed-vargas",
-      "club": "Atlético Madrid",
-      "shirtNumber": 17,
-      "name": "Obed Vargas",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 72
     },
     {
       "id": "atletico-madrid-arnau-sola",
@@ -2542,16 +2162,6 @@
       "attack": 75,
       "defense": 1,
       "overall": 82
-    },
-    {
-      "id": "atletico-madrid-kang-in-lee",
-      "club": "Atlético Madrid",
-      "shirtNumber": 16,
-      "name": "Kang-in Lee",
-      "position": "Sağ kanat",
-      "attack": 81,
-      "defense": 1,
-      "overall": 80
     },
     {
       "id": "atletico-madrid-alex-baena",
@@ -2592,16 +2202,6 @@
       "attack": 83,
       "defense": 1,
       "overall": 83
-    },
-    {
-      "id": "atletico-madrid-salvador-esquivel",
-      "club": "Atlético Madrid",
-      "shirtNumber": 3,
-      "name": "Jonathan David",
-      "position": "Santrfor",
-      "attack": 79,
-      "defense": 1,
-      "overall": 80
     },
     {
       "id": "juventus-michele-di-gregorio",
@@ -2652,16 +2252,6 @@
       "attack": 1,
       "defense": 80,
       "overall": 79
-    },
-    {
-      "id": "juventus-lloyd-kelly",
-      "club": "Juventus",
-      "shirtNumber": 6,
-      "name": "Lloyd Kelly",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 77,
-      "overall": 77
     },
     {
       "id": "juventus-daniele-rugani",
@@ -2724,26 +2314,6 @@
       "overall": 80
     },
     {
-      "id": "juventus-douglas-luiz",
-      "club": "Juventus",
-      "shirtNumber": 12,
-      "name": "Douglas Luiz",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 78
-    },
-    {
-      "id": "juventus-teun-koopmeiners",
-      "club": "Juventus",
-      "shirtNumber": 13,
-      "name": "Teun Koopmeiners",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 78
-    },
-    {
       "id": "juventus-francisco-conceicao",
       "club": "Juventus",
       "shirtNumber": 17,
@@ -2754,16 +2324,6 @@
       "overall": 80
     },
     {
-      "id": "juventus-fabio-miretti",
-      "club": "Juventus",
-      "shirtNumber": 15,
-      "name": "Edon Zhegrova",
-      "position": "Sağ kanat",
-      "attack": 75,
-      "defense": 1,
-      "overall": 78
-    },
-    {
       "id": "juventus-kenan-yldz",
       "club": "Juventus",
       "shirtNumber": 18,
@@ -2772,16 +2332,6 @@
       "attack": 79,
       "defense": 1,
       "overall": 84
-    },
-    {
-      "id": "juventus-mattia-perin",
-      "club": "Juventus",
-      "shirtNumber": 1,
-      "name": "Nico González",
-      "position": "Sol kanat",
-      "attack": 74,
-      "defense": 1,
-      "overall": 79
     },
     {
       "id": "juventus-jonathan-david",
@@ -2852,16 +2402,6 @@
       "attack": 1,
       "defense": 82,
       "overall": 82
-    },
-    {
-      "id": "manchester-united-leny-yoro",
-      "club": "Manchester United",
-      "shirtNumber": 10,
-      "name": "Leny Yoro",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 79,
-      "overall": 78
     },
     {
       "id": "manchester-united-noussair-mazraoui",
@@ -2954,16 +2494,6 @@
       "overall": 84
     },
     {
-      "id": "manchester-united-amad-diallo",
-      "club": "Manchester United",
-      "shirtNumber": 17,
-      "name": "Amad Diallo",
-      "position": "Sağ kanat",
-      "attack": 74,
-      "defense": 1,
-      "overall": 79
-    },
-    {
       "id": "manchester-united-matheus-cunha",
       "club": "Manchester United",
       "shirtNumber": 19,
@@ -3014,16 +2544,6 @@
       "overall": 87
     },
     {
-      "id": "karma-takım-oyuncu-02",
-      "club": "Karma Takım",
-      "shirtNumber": 2,
-      "name": "Gregor Kobel",
-      "position": "Kaleci",
-      "attack": 1,
-      "defense": 87,
-      "overall": 87
-    },
-    {
       "id": "karma-takım-oyuncu-03",
       "club": "Karma Takım",
       "shirtNumber": 3,
@@ -3044,16 +2564,6 @@
       "overall": 83
     },
     {
-      "id": "karma-takım-daniel-mu-oz",
-      "club": "Karma Takım",
-      "shirtNumber": 21,
-      "name": "Daniel Muñoz",
-      "position": "Sağ bek",
-      "attack": 73,
-      "defense": 80,
-      "overall": 82
-    },
-    {
       "id": "karma-takım-oyuncu-05",
       "club": "Karma Takım",
       "shirtNumber": 5,
@@ -3061,16 +2571,6 @@
       "position": "Sol bek",
       "attack": 82,
       "defense": 76,
-      "overall": 83
-    },
-    {
-      "id": "karma-takım-maximilian-mittelst-dt",
-      "club": "Karma Takım",
-      "shirtNumber": 22,
-      "name": "Maximilian Mittelstädt",
-      "position": "Sol bek",
-      "attack": 79,
-      "defense": 80,
       "overall": 83
     },
     {
@@ -3082,16 +2582,6 @@
       "attack": 1,
       "defense": 86,
       "overall": 87
-    },
-    {
-      "id": "karma-takım-oyuncu-07",
-      "club": "Karma Takım",
-      "shirtNumber": 7,
-      "name": "Waldemar Anton",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 85,
-      "overall": 84
     },
     {
       "id": "karma-takım-oyuncu-08",
@@ -3144,26 +2634,6 @@
       "overall": 85
     },
     {
-      "id": "karma-takım-r-ben-neves",
-      "club": "Karma Takım",
-      "shirtNumber": 24,
-      "name": "Rúben Neves",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 85
-    },
-    {
-      "id": "karma-takım-oyuncu-13",
-      "club": "Karma Takım",
-      "shirtNumber": 13,
-      "name": "Paulo Dybala",
-      "position": "Ofansif orta saha",
-      "attack": 85,
-      "defense": 1,
-      "overall": 85
-    },
-    {
       "id": "karma-takım-oyuncu-14",
       "club": "Karma Takım",
       "shirtNumber": 14,
@@ -3184,16 +2654,6 @@
       "overall": 84
     },
     {
-      "id": "karma-takım-john-mcginn",
-      "club": "Karma Takım",
-      "shirtNumber": 26,
-      "name": "Ángel Di María",
-      "position": "Sağ kanat",
-      "attack": 85,
-      "defense": 1,
-      "overall": 82
-    },
-    {
       "id": "karma-takım-oyuncu-16",
       "club": "Karma Takım",
       "shirtNumber": 16,
@@ -3202,16 +2662,6 @@
       "attack": 79,
       "defense": 1,
       "overall": 83
-    },
-    {
-      "id": "karma-takım-oyuncu-17",
-      "club": "Karma Takım",
-      "shirtNumber": 17,
-      "name": "Nico Williams",
-      "position": "Sol kanat",
-      "attack": 79,
-      "defense": 1,
-      "overall": 84
     },
     {
       "id": "karma-takım-sadio-man-",
@@ -3228,16 +2678,6 @@
       "club": "Karma Takım",
       "shirtNumber": 18,
       "name": "Robert Lewandowski",
-      "position": "Santrfor",
-      "attack": 85,
-      "defense": 1,
-      "overall": 84
-    },
-    {
-      "id": "karma-takım-oyuncu-15",
-      "club": "Karma Takım",
-      "shirtNumber": 15,
-      "name": "Antoine Griezmann",
       "position": "Santrfor",
       "attack": 85,
       "defense": 1,
@@ -3334,16 +2774,6 @@
       "overall": 79
     },
     {
-      "id": "chelsea-oyuncu-10",
-      "club": "Chelsea",
-      "shirtNumber": 10,
-      "name": "Jorrel Hato",
-      "position": "Sol bek",
-      "attack": 70,
-      "defense": 76,
-      "overall": 78
-    },
-    {
       "id": "chelsea-oyuncu-11",
       "club": "Chelsea",
       "shirtNumber": 11,
@@ -3368,16 +2798,6 @@
       "club": "Chelsea",
       "shirtNumber": 14,
       "name": "Jordan Henderson",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 78
-    },
-    {
-      "id": "chelsea-oyuncu-03",
-      "club": "Chelsea",
-      "shirtNumber": 3,
-      "name": "Roméo Lavia",
       "position": "Merkez orta saha",
       "attack": 1,
       "defense": 1,
@@ -3424,16 +2844,6 @@
       "overall": 80
     },
     {
-      "id": "chelsea-oyuncu-18",
-      "club": "Chelsea",
-      "shirtNumber": 18,
-      "name": "Mykhailo Mudryk",
-      "position": "Sol kanat",
-      "attack": 71,
-      "defense": 1,
-      "overall": 75
-    },
-    {
       "id": "chelsea-oyuncu-20",
       "club": "Chelsea",
       "shirtNumber": 20,
@@ -3442,16 +2852,6 @@
       "attack": 83,
       "defense": 1,
       "overall": 83
-    },
-    {
-      "id": "chelsea-oyuncu-19",
-      "club": "Chelsea",
-      "shirtNumber": 19,
-      "name": "Danny Welbeck",
-      "position": "Santrfor",
-      "attack": 82,
-      "defense": 1,
-      "overall": 80
     },
     {
       "id": "napoli-oyuncu-01",
@@ -3504,16 +2904,6 @@
       "overall": 78
     },
     {
-      "id": "napoli-oyuncu-11",
-      "club": "Napoli",
-      "shirtNumber": 11,
-      "name": "Benoît Badiashile",
-      "position": "Stoper",
-      "attack": 1,
-      "defense": 76,
-      "overall": 76
-    },
-    {
       "id": "napoli-oyuncu-04",
       "club": "Napoli",
       "shirtNumber": 4,
@@ -3522,16 +2912,6 @@
       "attack": 73,
       "defense": 79,
       "overall": 82
-    },
-    {
-      "id": "napoli-oyuncu-05",
-      "club": "Napoli",
-      "shirtNumber": 5,
-      "name": "Pasquale Mazzocchi",
-      "position": "Sağ bek",
-      "attack": 70,
-      "defense": 68,
-      "overall": 71
     },
     {
       "id": "napoli-oyuncu-06",
@@ -3584,16 +2964,6 @@
       "overall": 82
     },
     {
-      "id": "napoli-oyuncu-03",
-      "club": "Napoli",
-      "shirtNumber": 3,
-      "name": "Billy Gilmour",
-      "position": "Merkez orta saha",
-      "attack": 1,
-      "defense": 1,
-      "overall": 75
-    },
-    {
       "id": "napoli-oyuncu-15",
       "club": "Napoli",
       "shirtNumber": 15,
@@ -3624,16 +2994,6 @@
       "overall": 81
     },
     {
-      "id": "napoli-oyuncu-18",
-      "club": "Napoli",
-      "shirtNumber": 18,
-      "name": "Noa Lang",
-      "position": "Sol kanat",
-      "attack": 73,
-      "defense": 1,
-      "overall": 79
-    },
-    {
       "id": "napoli-oyuncu-20",
       "club": "Napoli",
       "shirtNumber": 20,
@@ -3642,16 +3002,6 @@
       "attack": 78,
       "defense": 1,
       "overall": 78
-    },
-    {
-      "id": "napoli-oyuncu-19",
-      "club": "Napoli",
-      "shirtNumber": 19,
-      "name": "Lorenzo Lucca",
-      "position": "Santrfor",
-      "attack": 77,
-      "defense": 1,
-      "overall": 75
     }
   ]
 }
