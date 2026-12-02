@@ -626,6 +626,10 @@ function renderRoom(){
  if(isSeries){$('roomStatus').textContent+=` · ${seriesCount} Serilik Oda · ${seriesRound}/${seriesCount}. Seri · Hazır: ${members.filter(uid=>readyMap[uid]).length}/${members.length}`;}else if(canStartState){$('roomStatus').textContent+=` · Hazır: ${members.filter(uid=>readyMap[uid]).length}/${members.length}`;}
  const readyStatus=$('readyStatus');if(readyStatus){readyStatus.textContent=canStartState?`Hazırlık durumu: ${members.map(uid=>`${userName(uid)} ${readyMap[uid]?'✓ Hazır':'· Bekleniyor'}`).join(' | ')}`:'';}
  const spinReady=room.status==='drafting'&&isMyTurn()&&!locked&&Date.now()>=spinCooldownUntil&&!room.pendingPick&&!room.pendingAttack;
+ const adminWheelControl=$('adminWheelControl'),adminWheelSlice=$('adminWheelSlice');
+ if(isAdmin()&&adminWheelSlice&&!adminWheelSlice.options.length){adminWheelSlice.innerHTML='<option value="">Rastgele çevir</option>'+WHEEL_SLICES.map(slice=>`<option value="${esc(slice)}">${esc(slice)}</option>`).join('');}
+ if(!isAdmin()&&adminWheelSlice)adminWheelSlice.innerHTML='';
+ if(adminWheelControl){adminWheelControl.classList.toggle('hidden',!(isAdmin()&&spinReady&&!roomInspectionMode));}
  const activeActionUid=locked
   ? (room.actionLock?.kind==='pick'?(room.lastPickAnnouncement?.uid||currentTurnUid()):(room.lastSpin?.uid||currentTurnUid()))
   : (spinReady?currentTurnUid():(room.pendingPick?.uid||currentTurnUid()));
@@ -711,8 +715,8 @@ async function expirePostDraftPhase(expectedPhase,startedAt){
  clearInterval(postDraftCountdownTimer);
  if(shouldResolve)await resolveSwaps();
 }
-async function spin(){if(!user?.uid){msg('Önce giriş yapmalısın.',true);return;}if(!isMyTurn())return;await spinFor(user.uid,false)}
-async function spinFor(requestedUid,automatic=false){
+async function spin(){if(!user?.uid){msg('Önce giriş yapmalısın.',true);return;}if(!isMyTurn())return;const forcedSlice=isAdmin()?($('adminWheelSlice')?.value||null):null;if(forcedSlice&& !WHEEL_SLICES.includes(forcedSlice)){msg('Geçersiz çark dilimi.',true);return;}await spinFor(user.uid,false,forcedSlice);if($('adminWheelSlice'))$('adminWheelSlice').value=''}
+async function spinFor(requestedUid,automatic=false,forcedSlice=null){
 
  if(!room||!roomRef)return;
  try{
@@ -727,7 +731,8 @@ async function spinFor(requestedUid,automatic=false){
    if(starterCount(d.picks||[],uid)>=11)throw new Error('Bu oyuncunun ilk 11’i tamamlandı.');
    if(automatic&&Date.now()-Number(d.turnStartedAt||0)<25000)throw new Error('Otomatik çevirme süresi henüz dolmadı.');
    if(d.lastSpin?.at&&Date.now()-Number(d.lastSpin.at)<3400)throw new Error('Çarkın durmasını bekle.');
-   const slice=WHEEL_SLICES[Math.floor(Math.random()*WHEEL_SLICES.length)],at=Date.now();
+   if(forcedSlice&&(!isAdmin()||automatic||!WHEEL_SLICES.includes(forcedSlice)))throw new Error('Özel çark seçimi yalnızca admin tarafından manuel kullanılabilir.');
+   const slice=forcedSlice||WHEEL_SLICES[Math.floor(Math.random()*WHEEL_SLICES.length)],at=Date.now();
    const managerName=d.members?.[uid]?.name||'Menajer';
    const spinAnnouncement={id:`spin_${at}_${uid}`,uid,managerName,result:slice,at,automatic:!!automatic};
    const picks=[...(d.picks||[])];
