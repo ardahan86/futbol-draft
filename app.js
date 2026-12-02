@@ -627,7 +627,14 @@ function renderRoom(){
  const readyStatus=$('readyStatus');if(readyStatus){readyStatus.textContent=canStartState?`Hazırlık durumu: ${members.map(uid=>`${userName(uid)} ${readyMap[uid]?'✓ Hazır':'· Bekleniyor'}`).join(' | ')}`:'';}
  const spinReady=room.status==='drafting'&&isMyTurn()&&!locked&&Date.now()>=spinCooldownUntil&&!room.pendingPick&&!room.pendingAttack;
  const adminWheelControl=$('adminWheelControl'),adminWheelSlice=$('adminWheelSlice');
- if(isAdmin()&&adminWheelSlice&&adminWheelSlice.options.length<=1){adminWheelSlice.innerHTML='<option value="">Rastgele çevir</option>'+WHEEL_SLICES.map(slice=>`<option value="${esc(slice)}">${esc(slice)}</option>`).join('');}
+ if(isAdmin()&&adminWheelSlice){
+  const expectedOptionCount=WHEEL_SLICES.length+1;
+  if(adminWheelSlice.options.length!==expectedOptionCount){
+   const previousValue=adminWheelSlice.value;
+   adminWheelSlice.innerHTML='<option value="">Rastgele çevir</option>'+WHEEL_SLICES.map(slice=>`<option value="${esc(slice)}">${esc(slice)}</option>`).join('');
+   if(previousValue&&WHEEL_SLICES.includes(previousValue))adminWheelSlice.value=previousValue;
+  }
+ }
  if(!isAdmin()&&adminWheelSlice)adminWheelSlice.innerHTML='';
  if(adminWheelControl){adminWheelControl.classList.toggle('hidden',!(isAdmin()&&spinReady&&!roomInspectionMode));}
  const activeActionUid=locked
