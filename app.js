@@ -12,7 +12,7 @@ const EMAIL_ACTION_URL='https://futboldraft.com.tr';
 const authPersistenceReady=setPersistence(auth,browserLocalPersistence);
 const $=id=>document.getElementById(id);
 const CLUBS=["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Barcelona","Real Madrid","Inter","PSG","Bayern Münih","Manchester City","Arsenal","Liverpool","Atlético Madrid","Juventus","Manchester United","Karma Takım","Chelsea","Napoli"];
-const WHEEL_SLICES=["Galatasaray","PAS","Arsenal","Atlético Madrid","KORUMA","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","Manchester City","Bayern Münih","RAKİBE SALDIR","Juventus","KORUMA","Liverpool","Barcelona","Manchester United","Trabzonspor","TAKAS","Karma Takım","Chelsea","Napoli"];
+const WHEEL_SLICES=["Galatasaray","PAS","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","Manchester City","Bayern Münih","RAKİBE SALDIR","Juventus","Liverpool","Barcelona","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
 const CLUB_COLORS = {
   "Galatasaray": "#A90432",
   "Fenerbahçe": "#FFED00",
@@ -35,8 +35,6 @@ const CLUB_COLORS = {
 const SPECIAL_COLORS = {
   "PAS": "#6B7280",
   "RAKİBE SALDIR": "#b9ae1c",
-  "KORUMA": "#28e028",
-  "TAKAS": "#F59E0B",
   "FUTBOLCU KAYBET": "#f50909e1"
 };
 
@@ -66,8 +64,6 @@ const CLUB_TEXT_COLORS = {
 const SPECIAL_TEXT_COLORS = {
   "PAS": "#FFFFFF",
   "RAKİBE SALDIR": "#8a0000",
-  "KORUMA": "#000000",
-  "TAKAS": "#000000",
   "FUTBOLCU KAYBET": "#000000"
 };
 
@@ -81,7 +77,7 @@ const RESUME_ROOM_KEY='carkFutbolResumeRoomId';
 const ROOM_PANE_KEY_PREFIX='futbolDraftActivePane:';
 function readStored(key){try{return localStorage.getItem(key)||null}catch{return null}}
 function writeStored(key,value){try{if(value)localStorage.setItem(key,String(value));else localStorage.removeItem(key)}catch{}}
-let selectedAttackPlayerId=null;
+let selectedAttackPlayerId=null,legacyPhaseMigrationRoomId=null;
 let authFlowInProgress=false;
 let actionLockTimer=null,draftTimeoutTimer=null,draftCountdownTimer=null,postDraftTimeoutTimer=null,postDraftCountdownTimer=null;
 let user=null,profile=null,players=[],rooms=[],roomsUnsub=null,roomUnsub=null,room=null,roomId=null,roomRef=null,toastTimer=null,selectedCountry=null,pendingSpinCountry=null,lastWheelCountry=null,lastWheelSpinAt=0,lastPickAnnouncementId=null,lastSpinAnnouncementId=null,lastAttackAnnouncementId=null,pendingSpinAnnouncementId=null,pickAnnouncementTimer=null,spinCooldownTimer=null,spinCooldownUntil=0,scheduledTurnKey=null,roomSnapshotInitialized=false,resumeInProgress=false,roomInspectionMode=false;
@@ -320,11 +316,9 @@ const CLUB_CRESTS={
  'Napoli':'./assets/crests/Napoli.png',
  'Karma Takım':'./assets/crests/Karma Takım.png',
 };
-const SPECIAL_SPIN_RESULTS={PAS:{label:'PAS',src:'./assets/crests/PAS.png'},'RAKİBE SALDIR':{label:'RAKİBE SALDIR',src:'./assets/crests/RAKİBE SALDIR.png'},KORUMA:{label:'KORUMA',src:'./assets/crests/KORUMA.png'},TAKAS:{label:'TAKAS',src:'./assets/crests/TAKAS.png'},'FUTBOLCU KAYBET':{label:'FUTBOLCU KAYBET'}};
+const SPECIAL_SPIN_RESULTS={PAS:{label:'PAS',src:'./assets/crests/PAS.png'},'RAKİBE SALDIR':{label:'RAKİBE SALDIR',src:'./assets/crests/RAKİBE SALDIR.png'},'FUTBOLCU KAYBET':{label:'FUTBOLCU KAYBET'}};
 const WHEEL_LOGO_PATHS={...CLUB_CRESTS,
  PAS:'./assets/crests/PAS.png',
- KORUMA:'./assets/crests/KORUMA.png',
- TAKAS:'./assets/crests/TAKAS.png',
  'FUTBOLCU KAYBET':'./assets/crests/FUTBOLCU KAYBET.png',
  'RAKİBE SALDIR':'./assets/crests/RAKİBE SALDIR.png'
 };
@@ -353,7 +347,6 @@ function userName(uid){return uid===ADMIN_UID?'Arda':(room?.members?.[uid]?.name
 function countryPlayers(club){return players.filter(p=>p.club===club)}
 function normalizePlayer(p){return {...p,country:p.club,rating:Number(p.overall||0),technique:Math.round((Number(p.attack||0)+Number(p.defense||0))/2)}}
 function canAdminRoomAction(){return isAdmin()&&!roomInspectionMode}
-function rightsFor(kind,uid=user?.uid){return Number(room?.[kind]?.[uid]||0)}
 function pickedIds(){return new Set((room?.picks||[]).map(p=>p.id))}
 function myPicks(){return (room?.picks||[]).filter(p=>p.uid===user?.uid)}
 function orderedTurns(){return room?.memberOrder||[]}
@@ -490,7 +483,7 @@ function drawWheel(canvasId='wheelCanvas'){
   let rgb=h<60?[chroma,x,0]:h<120?[x,chroma,0]:h<180?[0,chroma,x]:h<240?[0,x,chroma]:h<300?[x,0,chroma]:[chroma,0,x];
   return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
  };
- const specialBright={PAS:'#AEB8C5',KORUMA:'#00D66B',TAKAS:'#FF941A','FUTBOLCU KAYBET':'#F5223E'};
+ const specialBright={PAS:'#AEB8C5','FUTBOLCU KAYBET':'#F5223E'};
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  for(let i=0;i<n;i++){
   const a=2*Math.PI/n,start=-Math.PI/2+i*a,end=start+a,mid=start+a/2,slice=WHEEL_SLICES[i],style=wheelStyleFor(i);
@@ -649,12 +642,9 @@ function renderRoom(){
  else if(room.status==='drafting'&&isMyTurn())$('spinResult').textContent=`Sıra sende! ${stageMessage(room.picks||[],room.memberOrder||[])}. Çarkı çevir.`;
  else if(room.status==='drafting'&&starterCount(room.picks||[],user.uid)>=11)$('spinResult').textContent='İlk 11’in tamamlandı. Diğer oyuncuların da ilk 11’lerini tamamlamasını bekle.';
  else if(room.status==='waiting')$('spinResult').textContent='Oda sahibi draftı başlattığında çark aktif olacak.';else $('spinResult').textContent='';
- const phase=room.postDraftPhase||'protection',protectionDone=room.protectionDone||{},swapConfirmed=room.swapConfirmed||{},myProtectionDone=!!protectionDone[user.uid],mySwapConfirmed=!!swapConfirmed[user.uid];
- const rightsRows=(room.memberOrder||[]).map(uid=>`<div class="rights-player-row"><b>${esc(userName(uid))}</b><span><i class="rights-player-protection">♜ ${Math.max(0,Math.min(3,Number(room.protectionRights?.[uid]||0)))}</i><i class="rights-player-swap">⇄ ${Math.max(0,Math.min(3,Number(room.swapRights?.[uid]||0)))}</i></span></div>`).join('');
-  $('specialActions').innerHTML=`<div class="special-rights"><div class="rights-card protection-card"><span class="rights-icon" aria-hidden="true">♜</span><span class="rights-label">KORUMA</span><strong>${rightsFor('protectionRights')}<small>/3</small></strong></div><div class="rights-card swap-card"><span class="rights-icon" aria-hidden="true">⇄</span><span class="rights-label">TAKAS</span><strong>${rightsFor('swapRights')}<small>/3</small></strong></div><div class="rights-player-list">${rightsRows||'<div class="rights-player-row">Oyuncu bulunamadı</div>'}</div></div>`;
  $('turnOrder').innerHTML=(room.memberOrder||[]).map((id,i)=>`<div class="turn-item ${id===currentTurnUid()&&room.status==='drafting'?'current':''}"><span class="turn-num">${i+1}</span><span><b>${esc(userName(id))}</b><small>${starterCount(room.picks||[],id)}/11 ilk 11</small></span><span class="turn-mark">${id===user.uid?'SEN':id===currentTurnUid()&&room.status==='drafting'?'SIRA':''}</span></div>`).join('');
  $('draftTeams').innerHTML=(room.memberOrder||[]).map(id=>{const sq=rosterFor(id);return `<div class="team-mini"><div><b>${esc(userName(id))}</b><small>${starterCount(room.picks||[],id)}/11 ilk 11</small></div><div class="progress"><i style="width:${starterCount(room.picks||[],id)/11*100}%"></i></div></div>`}).join('');
- renderSquad();renderLeague();renderPersistentSwapReport();syncPostDraftModal();
+ renderSquad();renderLeague();syncPostDraftModal();
 }
 function renderPlayerOptions(country){const panel=$('pickPanel');if(panel)panel.classList.remove('hidden');const avail=validPickCandidates(country,room?.picks||[],user?.uid,room?.memberOrder||[]).map(normalizePlayer);$('playerSelect').innerHTML=avail.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.position)}</option>`).join('');$('pickBtn').disabled=!avail.length;$('pickBtn').textContent='Oyuncuyu seç';$('pickBtn').classList.remove('hidden');$('playerPreview').innerHTML=avail.length?playerCard(avail[0]):'<p>Bu takımda boş mevkiye uygun futbolcu yok. Bu el PAS sayılacak.</p>';if(!avail.length){setTimeout(()=>advanceEmptyCountry(country),350)}$('playerSelect').onchange=()=>{$('playerPreview').innerHTML=playerCard(players.find(p=>p.id===$('playerSelect').value))}}
 function playerCard(p){p=normalizePlayer(p||{});return `<div class="player-card"><div class="player-top"><div><b>${esc(p.name)}</b><small>${esc(p.club||p.country)} · ${esc(p.position)}</small></div></div></div>`}
@@ -691,36 +681,23 @@ function scheduleTurnTimeout(){
 function schedulePostDraftTimeout(){
  clearTimeout(postDraftTimeoutTimer);clearInterval(postDraftCountdownTimer);
  if(roomInspectionMode||!room||room.status!=='finished')return;
- const phase=room.postDraftPhase;if(!['protection','swaps','tactics'].includes(phase))return;
+ const phase=room.postDraftPhase;if(phase!=='tactics')return;
  const started=Number(room.postDraftPhaseStartedAt||room.finishedAt||Date.now());
  const tick=()=>{const left=Math.max(0,60000-(Date.now()-started)),seconds=Math.ceil(left/1000),el=$('postDraftCountdown');if(el)el.textContent=String(seconds);if($('turnPill'))$('turnPill').textContent=String(seconds);};
  tick();postDraftCountdownTimer=setInterval(tick,250);
  postDraftTimeoutTimer=setTimeout(()=>expirePostDraftPhase(phase,started).catch(e=>console.warn('Aşama zaman aşımı:',e)),Math.max(0,60000-(Date.now()-started))+80);
 }
 async function expirePostDraftPhase(expectedPhase,startedAt){
- if(!roomRef)return;let shouldResolve=false;
+ if(!roomRef||expectedPhase!=='tactics')return;
  await runTransaction(db,async tx=>{
   const snap=await tx.get(roomRef);if(!snap.exists())return;const d=snap.data();
-  if(d.status!=='finished'||d.postDraftPhase!==expectedPhase||Number(d.postDraftPhaseStartedAt||0)!==Number(startedAt)||Date.now()-startedAt<60000)return;
-  const ids=d.memberOrder||[];
-  if(expectedPhase==='protection'){
-   const done={...(d.protectionDone||{})},rights={...(d.protectionRights||{})};
-   ids.forEach(uid=>{if(!done[uid]){done[uid]=true;rights[uid]=0;}});
-   tx.update(roomRef,{protectionDone:done,protectionRights:rights,postDraftPhase:'swaps',postDraftPhaseStartedAt:Date.now(),updatedAt:serverTimestamp()});
-  }else if(expectedPhase==='swaps'){
-   const confirmed={...(d.swapConfirmed||{})},rights={...(d.swapRights||{})};
-   ids.forEach(uid=>{if(!confirmed[uid]){confirmed[uid]=true;rights[uid]=0;}});
-   shouldResolve=true;
-   tx.update(roomRef,{swapConfirmed:confirmed,swapRights:rights,postDraftPhaseStartedAt:Date.now(),updatedAt:serverTimestamp()});
-  }else if(expectedPhase==='tactics'){
-   const confirmed={...(d.tacticsConfirmed||{})},tactics={...(d.tactics||{})};
-   const tacticChoices=['defensive','balanced','attacking'],passChoices=['longBall','shortPass','wingPlay'],pressChoices=['highPress','midBlock','deepBlock'];
-   ids.forEach(uid=>{if(!confirmed[uid]){tactics[uid]={tactic:choose(tacticChoices),passFocus:choose(passChoices),pressType:choose(pressChoices)};confirmed[uid]=true;}});
-   tx.update(roomRef,{tactics,tacticsConfirmed:confirmed,postDraftPhase:'complete',updatedAt:serverTimestamp()});
-  }
+  if(d.status!=='finished'||d.postDraftPhase!=='tactics'||Number(d.postDraftPhaseStartedAt||0)!==Number(startedAt)||Date.now()-startedAt<60000)return;
+  const ids=d.memberOrder||[],confirmed={...(d.tacticsConfirmed||{})},tactics={...(d.tactics||{})};
+  const tacticChoices=['defensive','balanced','attacking'],passChoices=['longBall','shortPass','wingPlay'],pressChoices=['highPress','midBlock','deepBlock'];
+  ids.forEach(uid=>{if(!confirmed[uid]){tactics[uid]={tactic:choose(tacticChoices),passFocus:choose(passChoices),pressType:choose(pressChoices)};confirmed[uid]=true;}});
+  tx.update(roomRef,{tactics,tacticsConfirmed:confirmed,postDraftPhase:'complete',updatedAt:serverTimestamp()});
  });
  clearInterval(postDraftCountdownTimer);
- if(shouldResolve)await resolveSwaps();
 }
 async function spin(){if(!user?.uid){msg('Önce giriş yapmalısın.',true);return;}if(!isMyTurn())return;const forcedSlice=isAdmin()?($('adminWheelSlice')?.value||null):null;if(forcedSlice&& !WHEEL_SLICES.includes(forcedSlice)){msg('Geçersiz çark dilimi.',true);return;}await spinFor(user.uid,false,forcedSlice);if($('adminWheelSlice'))$('adminWheelSlice').value=''}
 async function spinFor(requestedUid,automatic=false,forcedSlice=null){
@@ -765,11 +742,6 @@ async function spinFor(requestedUid,automatic=false,forcedSlice=null){
      return;
     }
     // Bu kulüpte uygun mevki yoksa bu tur PAS sayılır.
-   }else if((slice==='KORUMA'||slice==='TAKAS')&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
-    const field=slice==='KORUMA'?'protectionRights':'swapRights';
-    const earnedField=slice==='KORUMA'?'protectionRightsEarned':'swapRightsEarned';
-    const rights={...(d[field]||{})},earned={...(d[earnedField]||{})},current=Number(earned[uid]??0);
-    if(current<3){rights[uid]=Number(rights[uid]||0)+1;earned[uid]=current+1;updates[field]=rights;updates[earnedField]=earned;}
    }
    // PAS, özel sonuç veya uygun oyuncusu olmayan kulüp: sonraki oyuncuya geç.
    updates.pendingPick=null;
@@ -805,7 +777,7 @@ async function pickPlayer(){
    const done=(d.memberOrder||[]).every(id=>starterCount(picks,id)>=11);
    const pickAnnouncement={id:`${at}_${user.uid}_${player.id}`,uid:user.uid,managerName,club:player.club,playerName:player.name,position:player.position,at,automatic:false};
    const updates={picks,pendingPick:null,turnIndex:nextTurnIndex(d.memberOrder||[],picks,d.turnIndex),turnStartedAt:at,lastPickAnnouncement:pickAnnouncement,actionLock:{id:pickAnnouncement.id,kind:'pick',startedAt:at,until:at+3000},updatedAt:serverTimestamp()};
-   if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='protection';updates.postDraftPhaseStartedAt=at;updates.protectionDone={};updates.swapRequests=[];updates.swapConfirmed={};updates.swapResolved=false;}
+   if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='tactics';updates.postDraftPhaseStartedAt=at;updates.tacticsConfirmed={};}
    tx.update(roomRef,updates);
   });
  }catch(e){if(!/seçim sırası değişti|sonuç penceresi kapanana kadar|şu anda sıra sende değil/i.test(e.message||''))msg(e.message||'Oyuncu seçilemedi.',true);}
@@ -820,7 +792,7 @@ async function autoPickPending(uid,club,startedAt){
    if(starterCount(currentPicks,uid)>=11){
     const done=(d.memberOrder||[]).every(id=>starterCount(currentPicks,id)>=11),at=Date.now();
     const updates={pendingPick:null,turnIndex:nextTurnIndex(d.memberOrder||[],currentPicks,d.turnIndex),turnStartedAt:at,updatedAt:serverTimestamp()};
-    if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='protection';updates.postDraftPhaseStartedAt=at;updates.protectionDone={};updates.swapRequests=[];updates.swapConfirmed={};updates.swapResolved=false;}
+    if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='tactics';updates.postDraftPhaseStartedAt=at;updates.tacticsConfirmed={};}
     tx.update(roomRef,updates);return;
    }
    const candidates=validPickCandidates(club,currentPicks,uid,d.memberOrder||[]);
@@ -835,7 +807,7 @@ async function autoPickPending(uid,club,startedAt){
    const managerName=d.members?.[uid]?.name||'Menajer';
    const announcement={id:`auto_${at}_${uid}_${player.id}`,uid,managerName,club:player.club,playerName:player.name,position:player.position,at,automatic:true};
    const updates={picks,pendingPick:null,turnIndex:nextTurnIndex(d.memberOrder||[],picks,d.turnIndex),turnStartedAt:at,lastPickAnnouncement:announcement,actionLock:{id:announcement.id,kind:'pick',startedAt:at,until:at+1200},updatedAt:serverTimestamp()};
-   if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='protection';updates.postDraftPhaseStartedAt=at;updates.protectionDone={};updates.swapRequests=[];updates.swapConfirmed={};updates.swapResolved=false;}
+   if(done){updates.status='finished';updates.finishedAt=at;updates.postDraftPhase='tactics';updates.postDraftPhaseStartedAt=at;updates.tacticsConfirmed={};}
    tx.update(roomRef,updates);
   });
  }catch(e){console.warn('Otomatik oyuncu seçimi tamamlanamadı:',e);}
@@ -852,120 +824,29 @@ function makePostDraftModal(stage,title,subtitle){
 }
 function syncPostDraftModal(){
  if(!room||room.status!=='finished'||!user)return;
- // Zorunlu işlem pencereleri yalnızca Draft sekmesinde gösterilir.
- // Diğer sekmeler erişilebilir kalır; fikstür kilidi postDraftPhase ile korunur.
  const activePane=document.querySelector('.nav-tab.active')?.dataset.pane||'draftPane';
  if(activePane!=='draftPane'){
   if($('postDraftModal'))closePostDraftModal();
   return;
  }
- const phase=room.postDraftPhase||'protection';
- if(phase==='tactics'&&!room.tacticsConfirmed?.[user.uid]){if(!$('postDraftModal')||$('postDraftModal').dataset.stage!=='tactics')chooseTactics();}
- else if(phase==='protection'&&!room.protectionDone?.[user.uid]){if(!$('postDraftModal')||$('postDraftModal').dataset.stage!=='protection')protectPlayer();}
- else if(phase==='swaps'&&!room.swapConfirmed?.[user.uid]){if(!$('postDraftModal')||$('postDraftModal').dataset.stage!=='swaps')swapPlayer();}
- else if(phase==='complete'&&$('postDraftModal'))closePostDraftModal();
- else if($('postDraftModal'))closePostDraftModal();
-}
-async function protectPlayer(){
- if(!room||room.status!=='finished'||(room.postDraftPhase||'protection')!=='protection'||room.protectionDone?.[user.uid])return;
- try{
-  const mine=myPicks().slice().sort((a,b)=>Number(a.starterIndex)-Number(b.starterIndex));
-  const requestedRoomId=roomId,requestedUid=user.uid;
-  const protectionRound=Number(room.seriesRound||1);
-   const secretId=Number(room.seriesCount||({'series3':3,'series5':5,'series7':7}[room.roomType]||0))>0?`${requestedRoomId}_${requestedUid}_${protectionRound}`:`${requestedRoomId}_${requestedUid}`;
-   const secretRef=doc(db,'roomSecrets',secretId),snap=await getDoc(secretRef);
-  // Firestore yanıtı beklenirken kullanıcı başka sekmeye geçmiş olabilir.
-  // Eski async istek, modalı sonradan yeniden ekranın üzerine koymamalı.
-  if(!room||roomId!==requestedRoomId||user?.uid!==requestedUid||room.status!=='finished'||(room.postDraftPhase||'protection')!=='protection'||room.protectionDone?.[requestedUid]||document.querySelector('.nav-tab.active')?.dataset.pane!=='draftPane')return;
-  const prior=[...new Set(snap.exists()?snap.data().protectedIds||[]:[])].filter(id=>mine.some(p=>p.id===id));
-  const available=Math.max(0,Math.min(3,rightsFor('protectionRights'))-prior.length);
-  const modal=makePostDraftModal('protection','Korunacak futbolcularını seç','');
-  const content=modal.querySelector('.post-draft-modal-content');
-  let selected=new Set(prior);
-  content.innerHTML=`<p style="color:#cbd5e1;font-weight:800;margin:0 0 14px">Koruma Hakkı: ${rightsFor('protectionRights')}</p><div style="display:grid;gap:8px">${mine.map((p,i)=>{const locked=prior.includes(p.id);return `<button type="button" data-protect-id="${esc(p.id)}" style="display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:12px;border:1px solid ${locked?'#22c55e':'#475569'};background:${locked?'#14532d':'#1e293b'};color:#fff"><span style="font-weight:800;color:#93c5fd">${String(i+1).padStart(2,'0')}</span><span style="flex:1"><b>${esc(p.name)}</b><small style="display:block;color:#cbd5e1">${esc(p.position)} · ${esc(p.club||'')}</small></span><span class="protect-mark">${locked?'✓ KORUNDU':''}</span></button>`}).join('')}</div><p id="protectCount" style="color:#cbd5e1;margin:12px 0">Seçilen: ${prior.length}/${Math.min(3,rightsFor('protectionRights'))}</p><button type="button" id="confirmProtectionModal" class="btn primary" style="width:100%;padding:14px;font-weight:800">Onayla</button>`;
-  const refresh=()=>{content.querySelectorAll('[data-protect-id]').forEach(b=>{const id=b.dataset.protectId,on=selected.has(id),locked=prior.includes(id);b.style.borderColor=on?'#22c55e':'#475569';b.style.background=on?'#14532d':'#1e293b';b.querySelector('.protect-mark').textContent=on?'✓ KORUNDU':'';b.disabled=locked});const count=selected.size-prior.length;content.querySelector('#protectCount').textContent=`Seçilen yeni futbolcu: ${count}/${available}`};
-  content.querySelectorAll('[data-protect-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.protectId;if(selected.has(id)){if(!prior.includes(id))selected.delete(id)}else if(selected.size-prior.length<available)selected.add(id);else{msg(`En fazla ${available} yeni futbolcu seçebilirsin.`,true);return}refresh()});
-  content.querySelector('#confirmProtectionModal').onclick=()=>finishProtectionSelection([...selected].filter(id=>!prior.includes(id)));
-  refresh();
- }catch(e){msg('Koruma penceresi açılamadı: '+e.message,true)}
-}
-async function finishProtectionSelection(selectedOverride=null){
- try{
-  const modal=$('postDraftModal');const selected=selectedOverride||[];
-  const protectionRound=Number(room.seriesRound||1);
-   const secretId=Number(room.seriesCount||({'series3':3,'series5':5,'series7':7}[room.roomType]||0))>0?`${roomId}_${user.uid}_${protectionRound}`:`${roomId}_${user.uid}`;
-   const secretRef=doc(db,'roomSecrets',secretId),latest=await getDoc(secretRef);
-  const mine=myPicks(),myIds=new Set(mine.map(p=>p.id));const prior=[...new Set(latest.exists()?latest.data().protectedIds||[]:[])].filter(id=>myIds.has(id));
-  const chosen=[...new Set(selected)].filter(id=>myIds.has(id)&&!prior.includes(id));
-  const available=Math.max(0,Math.min(3,rightsFor('protectionRights'))-prior.length);
-  if(chosen.length>available)throw new Error('Koruma hakkından fazla futbolcu seçildi.');
-  if(chosen.length||prior.length)await setDoc(secretRef,{roomId,uid:user.uid,...(Number(room.seriesCount||({'series3':3,'series5':5,'series7':7}[room.roomType]||0))>0?{seriesRound:protectionRound}:{}),protectedIds:[...prior,...chosen],updatedAt:Date.now()},{merge:true});
-  let all=false;
-  await runTransaction(db,async tx=>{const snap=await tx.get(roomRef);if(!snap.exists())throw new Error('Oda bulunamadı.');const d=snap.data();if(d.status!=='finished'||(d.postDraftPhase||'protection')!=='protection')throw new Error('Koruma aşaması açık değil.');if(d.protectionDone?.[user.uid])throw new Error('Koruma seçimini zaten tamamladın.');const done={...(d.protectionDone||{}),[user.uid]:true},rights={...(d.protectionRights||{})};if(prior.length+chosen.length===0)rights[user.uid]=0;all=(d.memberOrder||[]).every(id=>done[id]);tx.update(roomRef,{protectionDone:done,protectionRights:rights,postDraftPhase:all?'swaps':'protection',postDraftPhaseStartedAt:all?Date.now():Number(d.postDraftPhaseStartedAt||Date.now()),updatedAt:serverTimestamp()})});
-  closePostDraftModal();msg(`Koruma onaylandı. ${prior.length+chosen.length} futbolcu korumalı.`+(all?' Takas aşaması açılıyor.':' Diğer oyuncular bekleniyor.'));
- }catch(e){
-  console.error('Koruma onayı kaydedilemedi:',e);
-  const detail = e?.code === 'permission-denied'
-    ? 'Firebase izin vermedi. Firestore kurallarını güncellediğinden emin ol.'
-    : (e.message||'Bilinmeyen kayıt hatası.');
-  msg('Koruma onayı kaydedilemedi: '+detail,true);
+ const phase=room.postDraftPhase||'tactics';
+ if(phase==='protection'||phase==='swaps'){
+  const migrationKey=`${roomId}:${room.finishedAt||'finished'}`;
+  if(legacyPhaseMigrationRoomId!==migrationKey){
+   legacyPhaseMigrationRoomId=migrationKey;
+   runTransaction(db,async tx=>{
+    const snap=await tx.get(roomRef);if(!snap.exists())return;
+    const d=snap.data();
+    if(d.status==='finished'&&['protection','swaps'].includes(d.postDraftPhase)){
+     tx.update(roomRef,{postDraftPhase:'tactics',postDraftPhaseStartedAt:Date.now(),tacticsConfirmed:{},updatedAt:serverTimestamp()});
+    }
+   }).catch(error=>{legacyPhaseMigrationRoomId=null;console.warn('Eski draft aşaması taktik aşamasına geçirilemedi:',error)});
+  }
+  return;
  }
-}
-async function swapPlayer(){
- if(!room||room.status!=='finished'||room.postDraftPhase!=='swaps'||room.swapConfirmed?.[user.uid])return;
- const modal=makePostDraftModal('swaps','Takaslarını seç','');
- const content=modal.querySelector('.post-draft-modal-content');
- const mine=myPicks().slice().sort((a,b)=>Number(a.starterIndex)-Number(b.starterIndex));
- const available=Math.max(0,Math.min(3,rightsFor('swapRights')));
- let requests=[];
- const allPicks=room.picks||[];
- const roster=(uid)=>allPicks.filter(p=>p.uid===uid).sort((a,b)=>Number(a.starterIndex)-Number(b.starterIndex));
- const render=()=>{
-  const selectedTargets=new Set(requests.map(r=>r.targetId)),selectedOwn=new Set(requests.map(r=>r.ownId));
-  const opponentSections=(room.memberOrder||[]).filter(uid=>uid!==user.uid).map(uid=>{const team=roster(uid);return `<section style="border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 8px">${esc(userName(uid))}</h3><div style="display:grid;gap:8px">${team.map(p=>{const used=selectedTargets.has(p.id),flexible=['Stoper','Merkez orta saha'].includes(p.position),eligibleOwn=mine.filter(x=>x.position===p.position&&(flexible||Number(x.starterIndex)===Number(p.starterIndex))&&!selectedOwn.has(x.id));return `<div style="padding:9px;border:1px solid ${used?'#22c55e':'#475569'};border-radius:9px;background:${used?'#14532d':'#1e293b'};opacity:${used||!eligibleOwn.length||requests.length>=available?'.55':'1'}"><b>${esc(p.name)}</b><small style="display:block;color:#cbd5e1">Rakip · ${String(Number(p.starterIndex)+1).padStart(2,'0')} · ${esc(p.position)} · ${esc(p.club||'')}</small><div style="display:flex;gap:7px;margin-top:7px"><select data-own-for="${esc(p.id)}" ${used||!eligibleOwn.length||requests.length>=available?'disabled':''} style="flex:1;min-width:0;padding:8px;border-radius:7px"><option value="">Kendi ${esc(p.position)} oyuncunu seç</option>${eligibleOwn.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${String(Number(x.starterIndex)+1).padStart(2,'0')}</option>`).join('')}</select><button type="button" data-target-id="${esc(p.id)}" ${used||!eligibleOwn.length||requests.length>=available?'disabled':''}>${used?'SEÇİLDİ':'Takas et'}</button></div></div>`}).join('')}</div></section>`}).join('');
-  const summary=requests.length?`<div style="border:1px solid #334155;border-radius:12px;padding:12px;margin:12px 0"><h3 style="margin:0 0 8px">Oluşturulan takaslar (${requests.length}/${available})</h3>${requests.map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155"><span>${i+1}. ${esc(r.targetName)} (${String(Number(r.starterIndex)+1).padStart(2,'0')} ${esc(r.position)}) ⇄ <b>${esc(r.ownName)}</b></span><button type="button" data-remove-swap="${i}" class="btn secondary" style="padding:5px 9px">Kaldır</button></div>`).join('')}</div>`:'';
-  content.innerHTML=`<p style="color:#cbd5e1;font-weight:800;margin:0 0 14px">Takas Hakkı: ${available}</p>${opponentSections||'<p>Rakip kadro bulunamadı.</p>'}${summary}<button type="button" id="confirmSwapModal" class="btn primary" style="width:100%;padding:14px;font-weight:800">Onayla</button>`;
-  content.querySelectorAll('[data-target-id]').forEach(b=>b.onclick=()=>{const target=allPicks.find(p=>p.id===b.dataset.targetId),ownId=content.querySelector(`[data-own-for="${b.dataset.targetId}"]`)?.value,own=mine.find(p=>p.id===ownId);if(!target||!own||requests.length>=available)return;requests.push({id:`${user.uid}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,fromUid:user.uid,ownId:own.id,ownName:own.name,targetId:target.id,targetName:target.name,targetUid:target.uid,position:target.position,starterIndex:Number(target.starterIndex),createdAt:Date.now()});render()});
-  content.querySelectorAll('[data-remove-swap]').forEach(b=>b.onclick=()=>{requests.splice(Number(b.dataset.removeSwap),1);render()});
-  content.querySelector('#confirmSwapModal').onclick=()=>confirmMySwaps(requests);
- };
- render();
-}
-async function confirmMySwaps(requestsOverride=[]){
- try{
-  let all=false;
-  await runTransaction(db,async tx=>{const snap=await tx.get(roomRef),d=snap.data();if(d.status!=='finished'||d.postDraftPhase!=='swaps')throw new Error('Takas aşaması açık değil.');if(d.swapConfirmed?.[user.uid])throw new Error('Takaslarını zaten onayladın.');const rights=Math.max(0,Math.min(3,Number(d.swapRights?.[user.uid]||0)));if(requestsOverride.length>rights)throw new Error('Takas hakkından fazla seçim yaptın.');const picks=d.picks||[];const accepted=requestsOverride.map(r=>{const own=picks.find(p=>p.id===r.ownId),target=picks.find(p=>p.id===r.targetId);if(!own||!target||own.uid!==user.uid||target.uid===user.uid||own.position!==target.position||(!['Stoper','Merkez orta saha'].includes(own.position)&&Number(own.starterIndex)!==Number(target.starterIndex)))throw new Error('Takas eşleşmesi geçersiz. Aynı kutu numarası ve mevki seçilmelidir.');return {...r,fromUid:user.uid,ownName:own.name,targetName:target.name,targetUid:target.uid,position:target.position}});const rightsMap={...(d.swapRights||{})};if(accepted.length===0)rightsMap[user.uid]=0;const existing=(d.swapRequests||[]).filter(r=>r.fromUid!==user.uid);const confirmed={...(d.swapConfirmed||{}),[user.uid]:true};all=(d.memberOrder||[]).every(id=>confirmed[id]);tx.update(roomRef,{swapRequests:[...existing,...accepted],swapConfirmed:confirmed,swapRights:rightsMap,updatedAt:serverTimestamp()})});
-  closePostDraftModal();msg(all?'Herkes takaslarını onayladı. Sonuçlar hesaplanıyor.':'Takasların onaylandı; diğer oyuncular bekleniyor.');if(all)await resolveSwaps();
- }catch(e){msg(e.message||'Takaslar onaylanamadı.',true)}
-}
-async function resolveSwaps(){
- const q=query(collection(db,'roomSecrets'),where('roomId','==',roomId)),allSecrets=await getDocs(q);
- // 7 serilik odalarda yalnızca o anki draftın koruma kayıtları takasları etkiler.
- // Önceki draftların roomSecrets belgeleri odada kalabilir; bunlar bu draftta kullanılmamalıdır.
- const isSeriesRoom=Number(room?.seriesCount||({'series3':3,'series5':5,'series7':7}[room?.roomType]||0))>0;
- const currentProtectionRound=Number(room?.seriesRound||1);
- const activeSecrets=allSecrets.docs.filter(d=>!isSeriesRoom||Number(d.data().seriesRound||0)===currentProtectionRound);
- const protectedIds=new Set(activeSecrets.flatMap(d=>d.data().protectedIds||[]));
- const protectedByUid={};for(const d of activeSecrets){const uid=d.data().uid||d.id.slice(String(roomId).length+1);protectedByUid[uid]=d.data().protectedIds||[]}
- await runTransaction(db,async tx=>{
-  const snap=await tx.get(roomRef),d=snap.data();if(d.postDraftPhase!=='swaps'||d.swapResolved)return;if(!(d.memberOrder||[]).every(id=>d.swapConfirmed?.[id]))throw new Error('Tüm oyuncular henüz onaylamadı.');
-  const requests=d.swapRequests||[],uses={};for(const r of requests){uses[r.ownId]=(uses[r.ownId]||0)+1;uses[r.targetId]=(uses[r.targetId]||0)+1}
-  const picks=[...(d.picks||[])],rights={...(d.swapRights||{})};for(const uid of d.memberOrder){const n=requests.filter(r=>r.fromUid===uid).length;rights[uid]=Math.max(0,Number(rights[uid]||0)-n)}
-  const conflicted=new Set(Object.entries(uses).filter(([,n])=>n>1).map(([id])=>id));const byId=new Map(picks.map(p=>[p.id,p]));
-  const outcomes=requests.map(r=>{let reason='';if(conflicted.has(r.ownId)||conflicted.has(r.targetId))reason='Oyuncu birden fazla takas talebinde kullanıldı';else if(protectedIds.has(r.targetId))reason='Rakip futbolcu korumalı';else if(!byId.has(r.ownId)||!byId.has(r.targetId))reason='Futbolcu bulunamadı';else if(byId.get(r.ownId).uid!==r.fromUid||byId.get(r.targetId).uid!==r.targetUid)reason='Takım sahipliği değişti';else if(byId.get(r.ownId).position!==byId.get(r.targetId).position||(!['Stoper','Merkez orta saha'].includes(byId.get(r.ownId).position)&&Number(byId.get(r.ownId).starterIndex)!==Number(byId.get(r.targetId).starterIndex)))reason='Kutu numaraları veya mevkiler eşleşmiyor';return {...r,ownName:byId.get(r.ownId)?.name||r.ownName||'Bilinmeyen',targetName:byId.get(r.targetId)?.name||r.targetName||'Bilinmeyen',fromName:d.members?.[r.fromUid]?.name||'Menajer',targetOwnerName:d.members?.[r.targetUid]?.name||'Menajer',status:reason?'failed':'success',reason}});
-  const usedPlayers=new Set(),actual=[];for(const r of outcomes){if(r.status!=='success')continue;if(usedPlayers.has(r.ownId)||usedPlayers.has(r.targetId)){r.status='failed';r.reason='Başka bir takasla çakıştı';continue}usedPlayers.add(r.ownId);usedPlayers.add(r.targetId);actual.push(r)}
-  for(const r of actual){const a=picks.findIndex(p=>p.id===r.ownId),b=picks.findIndex(p=>p.id===r.targetId);const oldA=picks[a],oldB=picks[b];picks[a]={...oldA,uid:oldB.uid,starterIndex:oldB.starterIndex,starter:oldB.starter};picks[b]={...oldB,uid:oldA.uid,starterIndex:oldA.starterIndex,starter:oldA.starter}}
-  const protectedSummary=[];for(const uid of d.memberOrder||[]){const ids=protectedByUid[uid]||[];protectedSummary.push({uid,name:d.members?.[uid]?.name||'Menajer',players:ids.map(id=>byId.get(id)?.name).filter(Boolean)})}
-  tx.update(roomRef,{picks,swapRights:rights,postDraftPhase:'tactics',postDraftPhaseStartedAt:Date.now(),tacticsConfirmed:{},tactics:{...(d.tactics||{})},swapResolved:true,swapResults:{requested:requests.length,completed:actual.length,cancelled:outcomes.filter(r=>r.status!=='success').length,completedIds:actual.map(r=>r.id),outcomes,protectedSummary,completedAt:Date.now()},updatedAt:serverTimestamp()});
- });
-}
-function renderPersistentSwapReport(){
- const host=$('persistentSwapReport');if(!host)return;
- const result=room?.swapResults;
- if(!result){host.innerHTML='<div class="empty-state">Koruma ve takas raporu henüz oluşturulmadı. Draft tamamlanıp takas aşaması sonuçlandığında rapor burada kalıcı olarak görünecek.</div>';return;}
- const protectedHtml=(result.protectedSummary||[]).map(x=>`<div class="fixture"><b>${esc(x.name||'Menajer')}</b><p class="muted" style="margin:6px 0 0">${x.players?.length?x.players.map(esc).join(', '):'Korunan futbolcu yok'}</p></div>`).join('');
- const outcomes=(result.outcomes||[]).map((r,i)=>`<div class="fixture" style="padding:10px;border-radius:10px;margin:7px 0;background:${r.status==='success'?'#14532d':'#7f1d1d'};border:1px solid ${r.status==='success'?'#22c55e':'#ef4444'};color:#fff"><div class="fixture-meta" style="color:#fff">${r.status==='success'?'✓ BAŞARILI':'✕ BAŞARISIZ'} · TAKAS ${i+1}</div><div><b>${esc(r.targetName||'Bilinmeyen')}</b> (${esc(r.position||'')}) ⇄ <b>${esc(r.ownName||'Bilinmeyen')}</b></div><p style="color:#e2e8f0;margin:6px 0 0">${esc(r.fromName||'Menajer')} ↔ ${esc(r.targetOwnerName||'Menajer')}${r.reason?' · '+esc(r.reason):''}</p></div>`).join('');
- host.innerHTML=`<div class="stats-grid"><div class="stat" style="background:#4b5563;border-color:#9ca3af"><small>TALEP</small><b>${Number(result.requested||0)}</b></div><div class="stat" style="background:#14532d;border-color:#22c55e"><small>BAŞARILI</small><b>${Number(result.completed||0)}</b></div><div class="stat" style="background:#7f1d1d;border-color:#ef4444"><small>BAŞARISIZ</small><b>${Number(result.cancelled||0)}</b></div></div><h3>Korunan futbolcular</h3><div class="fixtures">${protectedHtml||'<div class="empty-state">Koruma kaydı bulunamadı.</div>'}</div><h3 style="margin-top:20px">Takas sonuçları</h3><div class="fixtures">${outcomes||'<div class="empty-state">Herhangi bir takas talebi oluşturulmadı.</div>'}</div>`;
+ if(phase==='tactics'&&!room.tacticsConfirmed?.[user.uid]){
+  if(!$('postDraftModal')||$('postDraftModal').dataset.stage!=='tactics')chooseTactics();
+ }else if($('postDraftModal'))closePostDraftModal();
 }
 async function chooseTactics(){
  if(!room||room.status!=='finished'||room.postDraftPhase!=='tactics'||room.tacticsConfirmed?.[user.uid])return;
@@ -976,23 +857,15 @@ async function chooseTactics(){
  content.querySelector('#teamTactic').value=current.tactic||'balanced';content.querySelector('#teamPassFocus').value=current.passFocus||'shortPass';content.querySelector('#teamPressType').value=current.pressType||'midBlock';
  content.querySelector('#confirmTactics').onclick=async()=>{const tactic=content.querySelector('#teamTactic').value,passFocus=content.querySelector('#teamPassFocus').value,pressType=content.querySelector('#teamPressType').value;const btn=content.querySelector('#confirmTactics');btn.disabled=true;btn.textContent='Kaydediliyor…';try{let all=false;await runTransaction(db,async tx=>{const snap=await tx.get(roomRef),d=snap.data();if(d.postDraftPhase!=='tactics')throw new Error('Taktik seçimi aşaması açık değil.');if(d.tacticsConfirmed?.[user.uid])throw new Error('Seçimlerini zaten onayladın.');const tactics={...(d.tactics||{}),[user.uid]:{tactic,passFocus,pressType}},confirmed={...(d.tacticsConfirmed||{}),[user.uid]:true};all=(d.memberOrder||[]).every(id=>confirmed[id]);tx.update(roomRef,{tactics,tacticsConfirmed:confirmed,postDraftPhase:all?'complete':'tactics',postDraftPhaseStartedAt:all?Number(d.postDraftPhaseStartedAt||Date.now()):Number(d.postDraftPhaseStartedAt||Date.now()),updatedAt:serverTimestamp()})});closePostDraftModal();msg(all?'Tüm takımlar taktiklerini onayladı. Lig aşamasına geçebilirsiniz.':'Taktiklerin kaydedildi. Diğer oyuncuların onayı bekleniyor.');}catch(e){btn.disabled=false;btn.textContent='Seçimlerimi onayla';msg(e.message||'Taktikler kaydedilemedi.',true)}};
 }
-function showSwapReport(currentRoom){
- const result=currentRoom?.swapResults;if(!result)return;const reportId=`${currentRoom.id||roomId}_${result.completedAt||'done'}`;if(lastSwapReportShown===reportId)return;lastSwapReportShown=reportId;closePostDraftModal();
- const modal=makePostDraftModal('results','Koruma ve takas sonuçları','Bu özet 10 saniye içinde kapanacak.');const content=modal.querySelector('.post-draft-modal-content');
- const protectedHtml=(result.protectedSummary||[]).map(x=>`<div style="padding:8px 0;border-bottom:1px solid #334155"><b>${esc(x.name)}</b><small style="display:block;color:#cbd5e1">${x.players.length?x.players.map(esc).join(', '):'Korunan futbolcu yok'}</small></div>`).join('');
- const outcomes=(result.outcomes||[]).map((r,i)=>`<div style="padding:10px;border-radius:10px;margin:7px 0;background:${r.status==='success'?'#14532d':'#7f1d1d'}"><b>${r.status==='success'?'✓ Başarılı':'✕ Başarısız'} · ${i+1}</b><div>${esc(r.targetName||'Bilinmeyen')} (${esc(r.position||'')}) ⇄ ${esc(r.ownName||'Bilinmeyen')}</div><small>${esc(r.fromName||'Menajer')} ↔ ${esc(r.targetOwnerName||'Menajer')}${r.reason?' · '+esc(r.reason):''}</small></div>`).join('');
- content.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px"><div style="padding:10px;background:#4b5563;border-radius:10px"><small>Talep</small><h3>${Number(result.requested||0)}</h3></div><div style="padding:10px;background:#14532d;border-radius:10px"><small>Başarılı</small><h3>${Number(result.completed||0)}</h3></div><div style="padding:10px;background:#7f1d1d;border-radius:10px"><small>Başarısız</small><h3>${Number(result.cancelled||0)}</h3></div></div><h3>Korunan futbolcular</h3>${protectedHtml||'<p>Koruma kaydı bulunamadı.</p>'}<h3 style="margin-top:16px">Takas sonuçları</h3>${outcomes||'<p>Herhangi bir takas talebi oluşturulmadı.</p>'}<p id="reportCountdown" style="color:#cbd5e1;text-align:center;margin-top:14px">10 saniye içinde kapanacak…</p><button id="closeSwapReport" class="btn primary" style="width:100%">Kapat</button>`;
- let remaining=10;const counter=content.querySelector('#reportCountdown');const interval=setInterval(()=>{remaining--;if(counter)counter.textContent=remaining>0?`${remaining} saniye içinde kapanacak…`:'Kapanıyor…';if(remaining<=0){clearInterval(interval);if($('postDraftModal')===modal)closePostDraftModal()}},1000);content.querySelector('#closeSwapReport').onclick=()=>{clearInterval(interval);closePostDraftModal()};
-}
 async function toggleReady(){
  if(!roomRef||!room||roomInspectionMode)return;
  const eligible=room.status==='waiting'||(Number(room.seriesCount||({'series3':3,'series5':5,'series7':7}[room.roomType]||0))>0&&room.status==='finished'&&Number(room.seriesRound||1)<Number(room.seriesCount||({'series3':3,'series5':5,'series7':7}[room.roomType]||0))&&isLeagueSimulationComplete(room));
  if(!eligible){msg('Bu aşamada hazır durumu değiştirilemez.',true);return;}
  try{await runTransaction(db,async tx=>{const snap=await tx.get(roomRef);if(!snap.exists())throw new Error('Oda bulunamadı.');const d=snap.data(),members=d.memberOrder||[];const allowed=d.status==='waiting'||(Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'&&Number(d.seriesRound||1)<Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))&&(d.league?.fixtures||[]).length>0&&(d.league?.fixtures||[]).every(m=>!!d.league?.results?.[m.id]));if(!allowed)throw new Error('Hazırlık aşaması kapalı.');if(!members.includes(user.uid))throw new Error('Bu odanın oyuncusu değilsin.');const ready={...(d.readyPlayers||{})};if(ready[user.uid])delete ready[user.uid];else ready[user.uid]=true;tx.update(roomRef,{readyPlayers:ready,updatedAt:serverTimestamp()});});}catch(e){msg(e.message||'Hazır durumu kaydedilemedi.',true)}
 }
-async function startDraft(){try{await runTransaction(db,async tx=>{const s=await tx.get(roomRef),d=s.data();if(!(canAdminRoomAction()||d.ownerUid===user.uid))throw new Error('Yalnızca oda sahibi veya admin başlatabilir.');if((d.memberOrder||[]).length<2)throw new Error('En az iki oyuncu gerekli.');const members=d.memberOrder||[],ready=d.readyPlayers||{};if(!members.every(uid=>!!ready[uid]))throw new Error('Draft başlamadan önce tüm oyuncular HAZIRIM demeli.');const isNextSeries=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'&&Number(d.seriesRound||1)<Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0));if(d.status!=='waiting'&&!isNextSeries)throw new Error('Oyun bu aşamada başlatılamaz.');if(isNextSeries){const fs=d.league?.fixtures||[],rs=d.league?.results||{};if(!fs.length||!fs.every(m=>!!rs[m.id]))throw new Error('Önce mevcut serinin tüm maçları tamamlanmalı.');}const shuffled=[...members];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}const protectionRights={},protectionRightsEarned={},swapRights={},swapRightsEarned={};for(const uid of shuffled){protectionRights[uid]=0;protectionRightsEarned[uid]=0;swapRights[uid]=0;swapRightsEarned[uid]=0;}const archive=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'?[...(d.seriesHistory||[]),{round:Number(d.seriesRound||1),memberOrder:[...members],members:d.members||{},picks:d.picks||[],tactics:d.tactics||{},league:d.league||{},standings:calculateStandingsSnapshot(d.memberOrder||[],d.league||{},d.members||{})}]:[...(d.seriesHistory||[])];
+async function startDraft(){try{await runTransaction(db,async tx=>{const s=await tx.get(roomRef),d=s.data();if(!(canAdminRoomAction()||d.ownerUid===user.uid))throw new Error('Yalnızca oda sahibi veya admin başlatabilir.');if((d.memberOrder||[]).length<2)throw new Error('En az iki oyuncu gerekli.');const members=d.memberOrder||[],ready=d.readyPlayers||{};if(!members.every(uid=>!!ready[uid]))throw new Error('Draft başlamadan önce tüm oyuncular HAZIRIM demeli.');const isNextSeries=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'&&Number(d.seriesRound||1)<Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0));if(d.status!=='waiting'&&!isNextSeries)throw new Error('Oyun bu aşamada başlatılamaz.');if(isNextSeries){const fs=d.league?.fixtures||[],rs=d.league?.results||{};if(!fs.length||!fs.every(m=>!!rs[m.id]))throw new Error('Önce mevcut serinin tüm maçları tamamlanmalı.');}const shuffled=[...members];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}const archive=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'?[...(d.seriesHistory||[]),{round:Number(d.seriesRound||1),memberOrder:[...members],members:d.members||{},picks:d.picks||[],tactics:d.tactics||{},league:d.league||{},standings:calculateStandingsSnapshot(d.memberOrder||[],d.league||{},d.members||{})}]:[...(d.seriesHistory||[])];
  const nextRound=isNextSeries?Number(d.seriesRound||1)+1:Number(d.seriesRound||1);
- tx.update(roomRef,{status:'drafting',memberOrder:shuffled,turnIndex:0,turnStartedAt:Date.now(),picks:[],pendingPick:null,draftStage:'starter',protectionRights,protectionRightsEarned,swapRights,swapRightsEarned,lastPickAnnouncement:null,readyPlayers:{},...(isNextSeries?{seriesHistory:archive,seriesRound:nextRound,league:{name:d.name||'Çark Futbol Ligi',fixtures:[],results:{}},tactics:{},postDraftPhase:'protection',protectionDone:{},swapRequests:[],swapConfirmed:{},swapResolved:false,tacticsConfirmed:{}}:{}),updatedAt:serverTimestamp()})});msg('Draft başladı! Herkes 0 koruma ve 0 takas hakkıyla başladı. Her hak türünün üst sınırı 3.')}catch(e){msg(e.message,true)}}
+ tx.update(roomRef,{status:'drafting',memberOrder:shuffled,turnIndex:0,turnStartedAt:Date.now(),picks:[],pendingPick:null,draftStage:'starter',lastPickAnnouncement:null,readyPlayers:{},...(isNextSeries?{seriesHistory:archive,seriesRound:nextRound,league:{name:d.name||'Çark Futbol Ligi',fixtures:[],results:{}},tactics:{},postDraftPhase:'tactics',tacticsConfirmed:{}}:{}),updatedAt:serverTimestamp()})});msg('Draft başladı!')}catch(e){msg(e.message,true)}}
 function renderSquad(){
  const allPicks=room?.picks||[],squad=myPicks(),formation=$('formation');
  formation.value='4-2-3-1';formation.disabled=true;
@@ -1037,7 +910,6 @@ function passAccuracyPair(r){
   return [Math.max(0,Math.min(100,Math.round(h))),Math.max(0,Math.min(100,Math.round(a)))];
 }
 let dismissedMatchReportId=null;
-let lastSwapReportShown=null;
 let postDraftModalStage=null;
 function renderMatchReport(live,league,target){
  const box=target||$('matchReport');if(!box)return;
@@ -1103,7 +975,7 @@ async function createRoom(e){
   }
   stage='oda kaydı';
   const ref=doc(collection(db,'rooms'));
-  const data={name,code:id,capacity,ownerUid:user.uid,memberOrder:[user.uid],members:{[user.uid]:{name:profile.name||user.displayName||'Menajer',joinedAt:Date.now()}},status:'waiting',roomType,seriesCount,seriesRound:1,seriesHistory:[],readyPlayers:{},turnIndex:0,picks:[],pendingPick:null,actionLock:null,protectionRights:{},swapRights:{[user.uid]:0},protectionRightsEarned:{},swapRightsEarned:{[user.uid]:0},postDraftPhase:'protection',protectionDone:{},swapRequests:[],swapConfirmed:{},swapResolved:false,tactics:{},league:{name,fixtures:[],results:{}},createdAt:Date.now(),updatedAt:serverTimestamp()};
+  const data={name,code:id,capacity,ownerUid:user.uid,memberOrder:[user.uid],members:{[user.uid]:{name:profile.name||user.displayName||'Menajer',joinedAt:Date.now()}},status:'waiting',roomType,seriesCount,seriesRound:1,seriesHistory:[],readyPlayers:{},turnIndex:0,picks:[],pendingPick:null,actionLock:null,postDraftPhase:'tactics',tacticsConfirmed:{},tactics:{},league:{name,fixtures:[],results:{}},createdAt:Date.now(),updatedAt:serverTimestamp()};
   await setDoc(ref,data);
   stage='odaya giriş';
   $('createRoomForm').reset();
