@@ -12,7 +12,7 @@ const EMAIL_ACTION_URL='https://futboldraft.com.tr';
 const authPersistenceReady=setPersistence(auth,browserLocalPersistence);
 const $=id=>document.getElementById(id);
 const CLUBS=["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Barcelona","Real Madrid","Inter","PSG","Bayern Münih","Manchester City","Arsenal","Liverpool","Atlético Madrid","Juventus","Manchester United","Karma Takım","Chelsea","Napoli"];
-const WHEEL_SLICES=["Galatasaray","PAS","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","Manchester City","Bayern Münih","RAKİBE SALDIR","Juventus","Liverpool","Barcelona","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
+const WHEEL_SLICES=["Galatasaray","PAS","Arsenal","RAKİBE SALDIR","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","Manchester City","PAS","Bayern Münih","RAKİBE SALDIR","Juventus","Liverpool","Barcelona","Manchester United","Trabzonspor","FUTBOLCU KAYBET","Karma Takım","Chelsea","Napoli"];
 const CLUB_COLORS = {
   "Galatasaray": "#A90432",
   "Fenerbahçe": "#FFED00",
@@ -137,6 +137,16 @@ const CMS_WHEEL_DEFAULTS=Object.fromEntries(WHEEL_SLICES.map((slice,index)=>[Str
 let cmsDraftConfig={text:{},colors:{},typography:{},wheel:{}},activeCmsConfig={},cmsAutosaveTimer=null,cmsOriginalText={},cmsSelectedWheelIndex=0;
 function cmsTextElement(key){return document.querySelector(`[data-cms-key="${key}"]`)}
 function wheelStyleFor(index,config=activeCmsConfig){return {...(CMS_WHEEL_DEFAULTS[String(index)]||{}),...(config?.wheel?.[String(index)]||{})}}
+function migrateCmsWheelConfig(config={}){
+ if(config.wheelLayoutVersion===2)return config;
+ const oldWheel=config.wheel||{},wheel={};
+ const oldToNew=[0,1,2,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,21,22,23];
+ for(const [oldIndex,style] of Object.entries(oldWheel)){
+  const index=Number(oldIndex);
+  if(Number.isInteger(index)&&index>=0&&index<oldToNew.length)wheel[String(oldToNew[index])]=style;
+ }
+ return {...config,wheel,wheelLayoutVersion:2};
+}
 function applyCmsConfig(config={}){
  activeCmsConfig=config||{};
  const text=activeCmsConfig.text||{},colors=activeCmsConfig.colors||{},typo=activeCmsConfig.typography||{};
@@ -156,7 +166,7 @@ function readCmsForm(){
  for(const item of CMS_TEXT_SCHEMA){const input=document.getElementById(`cms-text-${item.key}`);if(input)text[item.key]=input.value}
  for(const item of CMS_COLOR_SCHEMA){const input=document.getElementById(`cms-color-${item.key.replace(/[^a-z0-9]/gi,'')}`);if(input)colors[item.key]=input.value}
  for(const item of CMS_TYPO_SCHEMA){const input=document.getElementById(`cms-typo-${item.key}`);if(input)typography[item.key]=item.type==='number'?Number(input.value):input.value}
- return {text,colors,typography,wheel:structuredClone(cmsDraftConfig.wheel||{})};
+ return {text,colors,typography,wheel:structuredClone(cmsDraftConfig.wheel||{}),wheelLayoutVersion:2};
 }
 function buildCmsEditor(config={}){
  const text=config.text||{},colors=config.colors||{},typography=config.typography||{};
@@ -258,7 +268,7 @@ async function loadAdminCmsDraft(){
  let config={text:{},colors:{},typography:{},wheel:{}};
  try{const snap=await getDoc(doc(db,'siteConfig','draft'));if(snap.exists())config=snap.data().config||config;else{const pub=await getDoc(doc(db,'siteConfig','published'));if(pub.exists())config=pub.data().config||config}}
  catch(error){console.error('Admin taslağı okunamadı:',error);msg('Yönetici taslağı okunamadı: '+error.message,true)}
- cmsDraftConfig=config;buildCmsEditor(config);applyCmsConfig(config);
+ config=migrateCmsWheelConfig(config);cmsDraftConfig=config;buildCmsEditor(config);applyCmsConfig(config);
 }
 function bindAdminCms(){
  $('adminPanelToggle')?.addEventListener('click',()=>{$('adminPanel').classList.toggle('hidden');$('adminPanel').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -535,7 +545,7 @@ function drawWheel(canvasId='wheelCanvas'){
  ctx.beginPath();ctx.arc(cx,cy,r+12,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.beginPath();ctx.arc(cx,cy,Math.min(43,r*.22),0,Math.PI*2);ctx.fillStyle='#071624';ctx.fill();ctx.strokeStyle='#3cf58d';ctx.lineWidth=3;ctx.shadowColor='#24e987';ctx.shadowBlur=12;ctx.stroke();ctx.restore();
 }
-function drawWheelSpin(slice){const c=$('wheelCanvas');const idx=WHEEL_SLICES.indexOf(slice);if(idx<0)return;const a=2*Math.PI/WHEEL_SLICES.length;const center=-Math.PI/2+(idx+.5)*a;const bottomPointer=Math.PI/2;const angle=bottomPointer-center;c.style.transition='transform 3.2s cubic-bezier(.12,.78,.12,1)';c.style.transform=`rotate(${360*5+angle*180/Math.PI}deg)`;setTimeout(()=>{c.style.transition='none';c.style.transform=`rotate(${angle*180/Math.PI}deg)`},3300)}
+function drawWheelSpin(slice,sliceIndex=null){const c=$('wheelCanvas');const idx=Number.isInteger(sliceIndex)&&WHEEL_SLICES[sliceIndex]===slice?sliceIndex:WHEEL_SLICES.indexOf(slice);if(idx<0)return;const a=2*Math.PI/WHEEL_SLICES.length;const center=-Math.PI/2+(idx+.5)*a;const bottomPointer=Math.PI/2;const angle=bottomPointer-center;c.style.transition='transform 3.2s cubic-bezier(.12,.78,.12,1)';c.style.transform=`rotate(${360*5+angle*180/Math.PI}deg)`;setTimeout(()=>{c.style.transition='none';c.style.transform=`rotate(${angle*180/Math.PI}deg)`},3300)}
 function renderRooms(){
  const list=$('roomList');if(!list)return;
  if(!isAdmin()){list.innerHTML='<p class="muted">Odaya yalnızca geçerli oda koduyla katılabilirsin.</p>';return}
@@ -602,7 +612,7 @@ async function resolveAttack(playerId){
 function renderRoom(){
  if(!room)return;
  scheduleTurnTimeout();schedulePostDraftTimeout();renderAttackModal();$('roomView').classList.remove('hidden');$('spinResult').classList.toggle('hidden',room.status==='finished');
- if(room.lastSpin?.at&&room.lastSpin.at!==lastWheelSpinAt){drawWheelSpin(room.lastSpin.slice);lastWheelSpinAt=room.lastSpin.at;spinCooldownUntil=Date.now()+3400;const spinAt=room.lastSpin.at;clearTimeout(spinCooldownTimer);spinCooldownTimer=setTimeout(()=>{if(room?.lastSpin?.at===spinAt){spinCooldownUntil=0;renderRoom()}},3450)}
+ if(room.lastSpin?.at&&room.lastSpin.at!==lastWheelSpinAt){drawWheelSpin(room.lastSpin.slice,room.lastSpin.sliceIndex);lastWheelSpinAt=room.lastSpin.at;spinCooldownUntil=Date.now()+3400;const spinAt=room.lastSpin.at;clearTimeout(spinCooldownTimer);spinCooldownTimer=setTimeout(()=>{if(room?.lastSpin?.at===spinAt){spinCooldownUntil=0;renderRoom()}},3450)}
  const locked=isActionLocked();clearTimeout(actionLockTimer);actionLockTimer=null;
  if(locked){actionLockTimer=setTimeout(()=>{if(room){renderRoom()}},Math.max(30,Number(room.actionLock.until)-Date.now()+40))}
  $('roomTitle').textContent=room.name||'Çark Futbol Odası';$('roomCode').textContent=room.code||roomId;const memberCount=$('roomMemberCount');if(memberCount){const count=(room.memberOrder||[]).length,capacity=Number(room.capacity||count);memberCount.textContent=`${count}/${capacity} oyuncu odada`;}
@@ -716,11 +726,11 @@ async function spinFor(requestedUid,automatic=false,forcedSlice=null){
    if(automatic&&Date.now()-Number(d.turnStartedAt||0)<25000)throw new Error('Otomatik çevirme süresi henüz dolmadı.');
    if(d.lastSpin?.at&&Date.now()-Number(d.lastSpin.at)<3400)throw new Error('Çarkın durmasını bekle.');
    if(forcedSlice&&(!isAdmin()||automatic||!WHEEL_SLICES.includes(forcedSlice)))throw new Error('Özel çark seçimi yalnızca admin tarafından manuel kullanılabilir.');
-   const slice=forcedSlice||WHEEL_SLICES[Math.floor(Math.random()*WHEEL_SLICES.length)],at=Date.now();
+   const sliceIndex=forcedSlice?WHEEL_SLICES.indexOf(forcedSlice):Math.floor(Math.random()*WHEEL_SLICES.length),slice=WHEEL_SLICES[sliceIndex],at=Date.now();
    const managerName=d.members?.[uid]?.name||'Menajer';
    const spinAnnouncement={id:`spin_${at}_${uid}`,uid,managerName,result:slice,at,automatic:!!automatic};
    const picks=[...(d.picks||[])];
-   const updates={lastSpin:{uid,slice,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+6300},turnStartedAt:at,updatedAt:serverTimestamp()};
+   const updates={lastSpin:{uid,slice,sliceIndex,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+6300},turnStartedAt:at,updatedAt:serverTimestamp()};
    if(slice==='RAKİBE SALDIR'&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
     updates.pendingAttack={uid,at,startedAt:at};
     tx.update(roomRef,updates);
