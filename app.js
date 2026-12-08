@@ -12,7 +12,7 @@ const EMAIL_ACTION_URL='https://futboldraft.com.tr';
 const authPersistenceReady=setPersistence(auth,browserLocalPersistence);
 const $=id=>document.getElementById(id);
 const CLUBS=["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Barcelona","Real Madrid","Inter","PSG","Bayern Münih","Manchester City","Arsenal","Liverpool","Atlético Madrid","Juventus","Manchester United","Karma Takım","Chelsea","Napoli"];
-const WHEEL_SLICES=["Galatasaray","PAS","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","Manchester City","Bayern Münih","RAKİBE SALDIR","Juventus","Liverpool","Barcelona","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
+const WHEEL_SLICES=["RAKİBE SALDIR","Galatasaray","PAS","KORUMA","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","PSG","Fenerbahçe","RAKİBE SALDIR","Manchester City","Bayern Münih","Juventus","Liverpool","Barcelona","KORUMA","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
 const CLUB_COLORS = {
   "Galatasaray": "#A90432",
   "Fenerbahçe": "#FFED00",
@@ -35,7 +35,8 @@ const CLUB_COLORS = {
 const SPECIAL_COLORS = {
   "PAS": "#6B7280",
   "RAKİBE SALDIR": "#b9ae1c",
-  "FUTBOLCU KAYBET": "#f50909e1"
+  "FUTBOLCU KAYBET": "#f50909e1",
+  "KORUMA": "#00a83b"
 };
 
 function getWheelSliceColor(slice) {
@@ -64,7 +65,8 @@ const CLUB_TEXT_COLORS = {
 const SPECIAL_TEXT_COLORS = {
   "PAS": "#FFFFFF",
   "RAKİBE SALDIR": "#8a0000",
-  "FUTBOLCU KAYBET": "#000000"
+  "FUTBOLCU KAYBET": "#000000",
+  "KORUMA": "#ffffff"
 };
 
 function getWheelTextColor(slice) {
@@ -316,11 +318,12 @@ const CLUB_CRESTS={
  'Napoli':'./assets/crests/Napoli.png',
  'Karma Takım':'./assets/crests/Karma Takım.png',
 };
-const SPECIAL_SPIN_RESULTS={PAS:{label:'PAS',src:'./assets/crests/PAS.png'},'RAKİBE SALDIR':{label:'RAKİBE SALDIR',src:'./assets/crests/RAKİBE SALDIR.png'},'FUTBOLCU KAYBET':{label:'FUTBOLCU KAYBET'}};
+const SPECIAL_SPIN_RESULTS={PAS:{label:'PAS',src:'./assets/crests/PAS.png'},'RAKİBE SALDIR':{label:'RAKİBE SALDIR',src:'./assets/crests/RAKİBE SALDIR.png'},'FUTBOLCU KAYBET':{label:'FUTBOLCU KAYBET'},'KORUMA':{label:'KORUMA',src:'./assets/crests/KORUMA.png'}};
 const WHEEL_LOGO_PATHS={...CLUB_CRESTS,
  PAS:'./assets/crests/PAS.png',
  'FUTBOLCU KAYBET':'./assets/crests/FUTBOLCU KAYBET.png',
- 'RAKİBE SALDIR':'./assets/crests/RAKİBE SALDIR.png'
+ 'RAKİBE SALDIR':'./assets/crests/RAKİBE SALDIR.png',
+ 'KORUMA':'./assets/crests/KORUMA.png'
 };
 const WHEEL_LOGO_CACHE=new Map();
 function getWheelLogo(slice){
@@ -483,7 +486,7 @@ function drawWheel(canvasId='wheelCanvas'){
   let rgb=h<60?[chroma,x,0]:h<120?[x,chroma,0]:h<180?[0,chroma,x]:h<240?[0,x,chroma]:h<300?[x,0,chroma]:[chroma,0,x];
   return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
  };
- const specialBright={PAS:'#AEB8C5','FUTBOLCU KAYBET':'#F5223E'};
+ const specialBright={PAS:'#AEB8C5','FUTBOLCU KAYBET':'#F5223E','KORUMA':'#00a83b'};
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  for(let i=0;i<n;i++){
   const a=2*Math.PI/n,start=-Math.PI/2+i*a,end=start+a,mid=start+a/2,slice=WHEEL_SLICES[i],style=wheelStyleFor(i);
@@ -564,7 +567,7 @@ async function closeListedRoom(id){
 function renderAttackModal(){
  let modal=document.getElementById('attackModal');
  const pending=room?.pendingAttack;
- if(!pending||pending.uid!==user?.uid||roomInspectionMode){if(modal)modal.classList.add('hidden');selectedAttackPlayerId=null;return;}
+ if(!pending||pending.uid!==user?.uid||roomInspectionMode||isActionLocked()){if(modal)modal.classList.add('hidden');selectedAttackPlayerId=null;return;}
  if(!modal){
   modal=document.createElement('div');modal.id='attackModal';
   modal.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,.88);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;';
@@ -572,13 +575,30 @@ function renderAttackModal(){
  }
  const locked=isActionLocked();
  const rivals=(room.memberOrder||[]).filter(uid=>uid!==user.uid);
- const sections=rivals.map(uid=>{const squad=rosterFor(uid);return `<section style="border:1px solid #475569;border-radius:12px;padding:12px;margin:10px 0;background:#0f172a"><h3 style="margin:0 0 8px;color:#fff">${esc(userName(uid))} <small style="color:#94a3b8;font-weight:400">(${squad.length} futbolcu)</small></h3>${squad.length?squad.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0;padding:9px 10px;border-radius:8px;border:1px solid ${String(selectedAttackPlayerId)===String(p.id)?'#ef4444':'#475569'};background:${String(selectedAttackPlayerId)===String(p.id)?'#7f1d1d':'#1e293b'};color:white"><span style="min-width:0"><b>${esc(p.name)}</b><small style="display:block;color:#cbd5e1">${esc(p.position||'')} · ${esc(p.club||p.country||'')}</small></span><button type="button" data-attack-player="${esc(String(p.id))}" ${locked?'disabled':''} style="flex:0 0 auto;padding:8px 16px;border:0;border-radius:7px;background:${String(selectedAttackPlayerId)===String(p.id)?'#991b1b':'#dc2626'};color:#fff;font-weight:800;cursor:pointer">${String(selectedAttackPlayerId)===String(p.id)?'SEÇİLDİ':'SEÇ'}</button></div>`).join(''):'<p style="color:#94a3b8">Henüz kadrosunda futbolcu yok.</p>'}</section>`}).join('');
- const anyTarget=rivals.some(uid=>rosterFor(uid).length);
+ const protectedIds=new Set((room.protectedPlayers||[]).map(x=>String(x.playerId)));
+ const sections=rivals.map(uid=>{const squad=rosterFor(uid);return `<section style="border:1px solid #475569;border-radius:12px;padding:12px;margin:10px 0;background:#0f172a"><h3 style="margin:0 0 8px;color:#fff">${esc(userName(uid))} <small style="color:#94a3b8;font-weight:400">(${squad.length} futbolcu)</small></h3>${squad.length?squad.map(p=>{const protectedPlayer=protectedIds.has(String(p.id));return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0;padding:9px 10px;border-radius:8px;border:1px solid ${String(selectedAttackPlayerId)===String(p.id)?'#ef4444':'#475569'};background:${String(selectedAttackPlayerId)===String(p.id)?'#7f1d1d':'#1e293b'};color:white"><span style="min-width:0"><b>${esc(p.name)}</b><small style="display:block;color:#cbd5e1">${esc(p.position||'')} · ${esc(p.club||p.country||'')}</small></span>${protectedPlayer?'<span style="color:#22c55e;font-weight:800">KORUMALI</span>':`<button type="button" data-attack-player="${esc(String(p.id))}" ${locked?'disabled':''} style="flex:0 0 auto;padding:8px 16px;border:0;border-radius:7px;background:${String(selectedAttackPlayerId)===String(p.id)?'#991b1b':'#dc2626'};color:#fff;font-weight:800;cursor:pointer">${String(selectedAttackPlayerId)===String(p.id)?'SEÇİLDİ':'SEÇ'}</button>`}</div>`}).join(''):'<p style="color:#94a3b8">Henüz kadrosunda futbolcu yok.</p>'}</section>`}).join('');
+ const anyTarget=rivals.some(uid=>rosterFor(uid).some(p=>!protectedIds.has(String(p.id))));
  modal.classList.remove('hidden');modal.innerHTML=`<div style="width:min(760px,100%);max-height:92vh;overflow:auto;background:#111827;border:1px solid #475569;border-radius:18px;padding:20px;color:#fff;box-shadow:0 20px 70px #0009"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div style="font-size:12px;letter-spacing:2px;color:#f87171;font-weight:800">ÖZEL ÇARK HAKKI</div><h2 style="margin:5px 0">RAKİBE SALDIR</h2></div><div style="font-size:28px">⚔️</div></div><p style="color:#cbd5e1">Bir rakibinin mevcut kadrosundan çıkarmak istediğin futbolcuyu seç. Futbolcu kendi orijinal takımının havuzuna geri dönecek.</p>${sections||'<p>Rakip bulunamadı.</p>'}${!anyTarget?'<p style="color:#fbbf24">Rakip kadrolarında henüz çıkarılabilecek futbolcu yok.</p><button type="button" id="attackSkipBtn" style="padding:10px 14px;border:0;border-radius:9px;background:#475569;color:#fff">SALDIRI HAKKINI GEÇ</button>':''}<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" id="attackConfirmBtn" ${locked||!selectedAttackPlayerId||!anyTarget?'disabled':''} style="padding:12px 18px;border:0;border-radius:9px;background:#dc2626;color:#fff;font-weight:800;opacity:${locked||!selectedAttackPlayerId||!anyTarget?'.45':'1'}">FUTBOLCUYU KADRODAN ÇIKAR</button></div>${locked?'<p style="color:#fbbf24;margin-bottom:0">Çark sonucu penceresi kapanınca seçim yapabilirsin.</p>':''}</div>`;
  modal.querySelectorAll('[data-attack-player]').forEach(btn=>{btn.onclick=()=>{if(isActionLocked())return;selectedAttackPlayerId=btn.dataset.attackPlayer;renderAttackModal()}});
  const confirm=modal.querySelector('#attackConfirmBtn');if(confirm)confirm.onclick=()=>{const chosen=selectedAttackPlayerId;if(chosen!==null&&chosen!==undefined)resolveAttack(chosen)};
  const skip=modal.querySelector('#attackSkipBtn');if(skip)skip.onclick=()=>passAttack(false);
 }
+function renderProtectionModal(){
+ const pending=room?.pendingProtection;
+ let modal=document.getElementById('protectionModal');
+ if(!pending||pending.uid!==user?.uid||roomInspectionMode||isActionLocked()){if(modal)modal.classList.add('hidden');return;}
+ if(!modal){modal=document.createElement('div');modal.id='protectionModal';modal.style.cssText='position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.9);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;';document.body.appendChild(modal)}
+ const squad=rosterFor(user.uid),protectedIds=new Set((room.protectedPlayers||[]).map(x=>String(x.playerId)));
+ modal.classList.remove('hidden');
+ modal.innerHTML=`<div style="width:min(620px,100%);max-height:90vh;overflow:auto;background:#052e16;border:2px solid #22c55e;border-radius:18px;padding:20px;color:#fff"><h2 style="color:#4ade80;margin:0 0 8px">🛡️ KORUMA</h2><p>Koruma altına almak istediğin futbolcuyu seç. Korunan futbolcu, Futbolcu Kaybet ve Rakibe Saldır sonuçlarında kadrodan çıkarılamaz. Koruma sınırı yoktur.</p>${squad.map(p=>{const already=protectedIds.has(String(p.id));return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;margin:7px 0;border:1px solid ${already?'#22c55e':'#365'};border-radius:9px;background:#064e3b"><span><b>${esc(p.name)}</b><small style="display:block;color:#bbf7d0">${esc(p.position||'')} · ${esc(p.club||p.country||'')}</small></span><button type="button" data-protect-player="${esc(String(p.id))}" ${already?'disabled':''} style="padding:8px 12px;border:0;border-radius:7px;background:${already?'#166534':'#16a34a'};color:white;font-weight:800">${already?'KORUMALI':'KORU'}</button></div>`}).join('')||'<p>Kadron henüz boş.</p>'}<button id="protectionDone" style="margin-top:12px;padding:11px 16px;border:0;border-radius:8px;background:#14532d;color:#fff;font-weight:800">TAMAMLA</button></div>`;
+ modal.querySelectorAll('[data-protect-player]').forEach(btn=>btn.onclick=()=>protectPlayer(btn.dataset.protectPlayer));
+ const done=modal.querySelector('#protectionDone');if(done)done.onclick=()=>finishProtection();
+}
+async function protectPlayer(playerId){
+ if(!roomRef||!user?.uid||!playerId)return;
+ try{await runTransaction(db,async tx=>{const snap=await tx.get(roomRef);if(!snap.exists())throw new Error('Oda bulunamadı.');const d=snap.data(),pending=d.pendingProtection;if(!pending||pending.uid!==user.uid||isActionLocked(d))throw new Error('Koruma seçimi şu anda yapılamıyor.');const player=(d.picks||[]).find(p=>String(p.id)===String(playerId)&&p.uid===user.uid);if(!player)throw new Error('Bu futbolcu kendi kadronuzda bulunamadı.');const list=[...(d.protectedPlayers||[])];if(list.some(x=>String(x.playerId)===String(playerId)))return;list.push({uid:user.uid,playerId:String(playerId),playerName:player.name,at:Date.now()});tx.update(roomRef,{protectedPlayers:list,updatedAt:serverTimestamp()})});msg('Futbolcu koruma altına alındı.');}catch(e){msg(e.message||'Koruma uygulanamadı.',true)}
+}
+async function finishProtection(automatic=false){if(!roomRef||!user?.uid)return;try{await runTransaction(db,async tx=>{const snap=await tx.get(roomRef);if(!snap.exists())return;const d=snap.data();if(d.pendingProtection?.uid!==user.uid)throw new Error('Koruma seçimi artık geçerli değil.');if(automatic&&Date.now()-Number(d.pendingProtection.startedAt||d.pendingProtection.at||0)<30000)throw new Error('Koruma süresi henüz dolmadı.');tx.update(roomRef,{pendingProtection:null,turnIndex:nextTurnIndex(d.memberOrder||[],d.picks||[],d.turnIndex),turnStartedAt:Date.now(),updatedAt:serverTimestamp()})});const modal=document.getElementById('protectionModal');if(modal)modal.classList.add('hidden');}catch(e){msg(e.message||'Koruma tamamlanamadı.',true)}}
 async function passAttack(automatic=false){
  if(!roomRef||!user?.uid)return;
  try{await runTransaction(db,async tx=>{const snap=await tx.get(roomRef);if(!snap.exists())return;const d=snap.data(),pending=d.pendingAttack;if(!pending||pending.uid!==user.uid||isActionLocked(d))throw new Error('Saldırı hakkı şu anda kullanılamıyor.');if(automatic&&Date.now()-Number(pending.startedAt||pending.at||0)<20000)throw new Error('Saldırı süresi henüz dolmadı.');const at=Date.now();tx.update(roomRef,{pendingAttack:null,turnIndex:nextTurnIndex(d.memberOrder||[],d.picks||[],d.turnIndex),turnStartedAt:at,updatedAt:serverTimestamp()})});selectedAttackPlayerId=null;const modal=document.getElementById('attackModal');if(modal)modal.classList.add('hidden');}catch(e){if(!automatic)msg(e.message||'Tur geçilemedi.',true)}
@@ -592,7 +612,8 @@ async function resolveAttack(playerId){
    if(isActionLocked(d))throw new Error('Çark sonucu penceresi kapanana kadar beklemelisin.');
    if(d.memberOrder?.[d.turnIndex%d.memberOrder.length]!==user.uid)throw new Error('Saldırı sırası değişti.');
    const picks=[...(d.picks||[])],target=picks.find(p=>String(p.id)===String(playerId));
-   if(!target||target.uid===user.uid)throw new Error('Seçtiğin futbolcu artık rakip kadrosunda değil.');
+   const protectedIds=new Set((d.protectedPlayers||[]).map(x=>String(x.playerId)));
+   if(!target||target.uid===user.uid||protectedIds.has(String(playerId)))throw new Error('Seçtiğin futbolcu artık rakip kadrosunda değil.');
    const remaining=picks.filter(p=>String(p.id)!==String(playerId));const at=Date.now();const announcementId=`attack_${at}_${user.uid}`;
    tx.update(roomRef,{picks:remaining,pendingAttack:null,turnIndex:nextTurnIndex(d.memberOrder||[],remaining,d.turnIndex),turnStartedAt:at,lastAttackAnnouncement:{id:announcementId,uid:user.uid,managerName:d.members?.[user.uid]?.name||'Menajer',targetUid:target.uid,targetManagerName:d.members?.[target.uid]?.name||'Rakip oyuncu',playerName:target.name,club:target.club||target.country||'',at},actionLock:{id:announcementId,kind:'attack-announcement',startedAt:at,until:at+3500},updatedAt:serverTimestamp()});
   });
@@ -601,7 +622,7 @@ async function resolveAttack(playerId){
 }
 function renderRoom(){
  if(!room)return;
- scheduleTurnTimeout();schedulePostDraftTimeout();renderAttackModal();$('roomView').classList.remove('hidden');$('spinResult').classList.toggle('hidden',room.status==='finished');
+ scheduleTurnTimeout();schedulePostDraftTimeout();renderAttackModal();renderProtectionModal();$('roomView').classList.remove('hidden');$('spinResult').classList.toggle('hidden',room.status==='finished');
  if(room.lastSpin?.at&&room.lastSpin.at!==lastWheelSpinAt){drawWheelSpin(room.lastSpin.slice);lastWheelSpinAt=room.lastSpin.at;spinCooldownUntil=Date.now()+3400;const spinAt=room.lastSpin.at;clearTimeout(spinCooldownTimer);spinCooldownTimer=setTimeout(()=>{if(room?.lastSpin?.at===spinAt){spinCooldownUntil=0;renderRoom()}},3450)}
  const locked=isActionLocked();clearTimeout(actionLockTimer);actionLockTimer=null;
  if(locked){actionLockTimer=setTimeout(()=>{if(room){renderRoom()}},Math.max(30,Number(room.actionLock.until)-Date.now()+40))}
@@ -652,6 +673,14 @@ async function advanceEmptyCountry(club){if(!room||!roomRef)return;try{await run
 function scheduleTurnTimeout(){
  clearTimeout(draftTimeoutTimer);clearInterval(draftCountdownTimer);
  if(roomInspectionMode||!room||room.status!=='drafting'||!room.memberOrder?.length)return;
+ if(room.pendingProtection){
+  const pending=room.pendingProtection,started=Number(pending.startedAt||pending.at||Date.now());
+  scheduledTurnKey=`protection:${room.id||roomId}:${pending.uid}:${started}`;
+  const tick=()=>{const left=Math.max(0,30000-(Date.now()-started));$('turnPill').textContent=String(Math.ceil(left/1000));};
+  tick();draftCountdownTimer=setInterval(tick,250);
+  if(pending.uid===user?.uid)draftTimeoutTimer=setTimeout(()=>finishProtection(true),Math.max(0,30000-(Date.now()-started))+80);
+  return;
+ }
  if(room.pendingAttack){
   const pending=room.pendingAttack,started=Number(pending.startedAt||pending.at||Date.now());
   scheduledTurnKey=`attack:${room.id||roomId}:${pending.uid}:${started}`;
@@ -720,13 +749,15 @@ async function spinFor(requestedUid,automatic=false,forcedSlice=null){
    const managerName=d.members?.[uid]?.name||'Menajer';
    const spinAnnouncement={id:`spin_${at}_${uid}`,uid,managerName,result:slice,at,automatic:!!automatic};
    const picks=[...(d.picks||[])];
-   const updates={lastSpin:{uid,slice,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+6300},turnStartedAt:at,updatedAt:serverTimestamp()};
-   if(slice==='RAKİBE SALDIR'&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
+   const updates={lastSpin:{uid,slice,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+7300},turnStartedAt:at,updatedAt:serverTimestamp()};
+   if(slice==='KORUMA'){updates.pendingProtection={uid,at,startedAt:at};tx.update(roomRef,updates);return;
+   }else if(slice==='RAKİBE SALDIR'&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
     updates.pendingAttack={uid,at,startedAt:at};
     tx.update(roomRef,updates);
     return;
    }else if(slice==='FUTBOLCU KAYBET'){
-    const owned=picks.filter(p=>p.uid===uid);
+    const protectedIds=new Set((d.protectedPlayers||[]).map(x=>String(x.playerId)));
+    const owned=picks.filter(p=>p.uid===uid&&!protectedIds.has(String(p.id)));
     const lost=owned.length?owned[Math.floor(Math.random()*owned.length)]:null;
     if(lost){
      updates.picks=picks.filter(p=>p.id!==lost.id);
@@ -865,7 +896,7 @@ async function toggleReady(){
 }
 async function startDraft(){try{await runTransaction(db,async tx=>{const s=await tx.get(roomRef),d=s.data();if(!(canAdminRoomAction()||d.ownerUid===user.uid))throw new Error('Yalnızca oda sahibi veya admin başlatabilir.');if((d.memberOrder||[]).length<2)throw new Error('En az iki oyuncu gerekli.');const members=d.memberOrder||[],ready=d.readyPlayers||{};if(!members.every(uid=>!!ready[uid]))throw new Error('Draft başlamadan önce tüm oyuncular HAZIRIM demeli.');const isNextSeries=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'&&Number(d.seriesRound||1)<Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0));if(d.status!=='waiting'&&!isNextSeries)throw new Error('Oyun bu aşamada başlatılamaz.');if(isNextSeries){const fs=d.league?.fixtures||[],rs=d.league?.results||{};if(!fs.length||!fs.every(m=>!!rs[m.id]))throw new Error('Önce mevcut serinin tüm maçları tamamlanmalı.');}const shuffled=[...members];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}const archive=Number(d.seriesCount||({'series3':3,'series5':5,'series7':7}[d.roomType]||0))>0&&d.status==='finished'?[...(d.seriesHistory||[]),{round:Number(d.seriesRound||1),memberOrder:[...members],members:d.members||{},picks:d.picks||[],tactics:d.tactics||{},league:d.league||{},standings:calculateStandingsSnapshot(d.memberOrder||[],d.league||{},d.members||{})}]:[...(d.seriesHistory||[])];
  const nextRound=isNextSeries?Number(d.seriesRound||1)+1:Number(d.seriesRound||1);
- tx.update(roomRef,{status:'drafting',memberOrder:shuffled,turnIndex:0,turnStartedAt:Date.now(),picks:[],pendingPick:null,draftStage:'starter',lastPickAnnouncement:null,readyPlayers:{},...(isNextSeries?{seriesHistory:archive,seriesRound:nextRound,league:{name:d.name||'Çark Futbol Ligi',fixtures:[],results:{}},tactics:{},postDraftPhase:'tactics',tacticsConfirmed:{}}:{}),updatedAt:serverTimestamp()})});msg('Draft başladı!')}catch(e){msg(e.message,true)}}
+ tx.update(roomRef,{status:'drafting',memberOrder:shuffled,turnIndex:0,turnStartedAt:Date.now(),picks:[],pendingPick:null,pendingAttack:null,pendingProtection:null,protectedPlayers:[],draftStage:'starter',lastPickAnnouncement:null,readyPlayers:{},...(isNextSeries?{seriesHistory:archive,seriesRound:nextRound,league:{name:d.name||'Çark Futbol Ligi',fixtures:[],results:{}},tactics:{},postDraftPhase:'tactics',tacticsConfirmed:{}}:{}),updatedAt:serverTimestamp()})});msg('Draft başladı!')}catch(e){msg(e.message,true)}}
 function renderSquad(){
  const allPicks=room?.picks||[],squad=myPicks(),formation=$('formation');
  formation.value='4-2-3-1';formation.disabled=true;
