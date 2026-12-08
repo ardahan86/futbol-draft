@@ -538,7 +538,39 @@ function drawWheel(canvasId='wheelCanvas'){
  ctx.beginPath();ctx.arc(cx,cy,r+12,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.beginPath();ctx.arc(cx,cy,Math.min(43,r*.22),0,Math.PI*2);ctx.fillStyle='#071624';ctx.fill();ctx.strokeStyle='#3cf58d';ctx.lineWidth=3;ctx.shadowColor='#24e987';ctx.shadowBlur=12;ctx.stroke();ctx.restore();
 }
-function drawWheelSpin(sliceIndex){const c=$('wheelCanvas');const idx=Number.isInteger(Number(sliceIndex))?Number(sliceIndex):-1;if(idx<0||idx>=WHEEL_SLICES.length)return;const a=2*Math.PI/WHEEL_SLICES.length;const center=-Math.PI/2+(idx+.5)*a;const bottomPointer=Math.PI/2;const angle=bottomPointer-center;c.style.transition='transform 3.2s cubic-bezier(.12,.78,.12,1)';c.style.transform=`rotate(${360*5+angle*180/Math.PI}deg)`;setTimeout(()=>{c.style.transition='none';c.style.transform=`rotate(${angle*180/Math.PI}deg)`},3300)}
+function drawWheelSpin(sliceIndex){
+ const c=$('wheelCanvas');
+ const idx=Number.isInteger(Number(sliceIndex))?Number(sliceIndex):-1;
+ if(!c||idx<0||idx>=WHEEL_SLICES.length)return;
+ const a=2*Math.PI/WHEEL_SLICES.length;
+ const center=-Math.PI/2+(idx+.5)*a;
+ const angle=(Math.PI/2-center)*180/Math.PI;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||false;
+ const duration=reduced?900:3200;
+ // iOS Safari bazen canvas transition'ını transform ile aynı frame'de uygulamıyor.
+ c.style.transition='none';
+ c.style.webkitTransition='none';
+ const current=Number(c.dataset.wheelRotation||0);
+ c.style.transform=`rotate(${current}deg)`;
+ c.style.webkitTransform=`rotate(${current}deg)`;
+ void c.offsetWidth;
+ requestAnimationFrame(()=>{
+  const end=1800+angle;
+  c.style.transition=`transform ${duration}ms cubic-bezier(.12,.78,.12,1)`;
+  c.style.webkitTransition=`-webkit-transform ${duration}ms cubic-bezier(.12,.78,.12,1)`;
+  c.style.transform=`rotate(${end}deg)`;
+  c.style.webkitTransform=`rotate(${end}deg)`;
+  c.dataset.wheelRotation=String(end);
+ });
+ clearTimeout(c._wheelResetTimer);
+ c._wheelResetTimer=setTimeout(()=>{
+  c.style.transition='none';
+  c.style.webkitTransition='none';
+  c.style.transform=`rotate(${angle}deg)`;
+  c.style.webkitTransform=`rotate(${angle}deg)`;
+  c.dataset.wheelRotation=String(angle);
+ },duration+120);
+}
 function renderRooms(){
  const list=$('roomList');if(!list)return;
  if(!isAdmin()){list.innerHTML='<p class="muted">Odaya yalnızca geçerli oda koduyla katılabilirsin.</p>';return}

@@ -607,3 +607,44 @@ h1,.hero h1{font-size:var(--cms-heading-size)}h2{font-size:clamp(1.2rem,calc(var
 .wheel-pointer{top:auto!important;bottom:-15px!important;left:50%!important;transform:translateX(-50%)!important}
 .wheel-pointer:after{clip-path:polygon(50% 0,100% 100%,0 100%)!important;background:linear-gradient(90deg,#0a8d4b 0%,#75ff9e 48%,#07974e 100%)!important}
 .goal-scorer-owner{display:inline-block;margin-left:3px;color:var(--muted,#aebdca);font-size:.88em;font-weight:700}
+
+
+/* iOS Safari uyumluluğu: canvas dönüşünde WebKit transition ve ayrı frame kullanılır. */
+.wheel-wrap canvas{
+  -webkit-transform-origin:50% 50%;
+  transform-origin:50% 50%;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+  -webkit-transform:translateZ(0);
+  transform:translateZ(0);
+}
+.pick-announcement{
+  -webkit-transform:translate3d(-50%,-50%,0) scale(.96);
+  transform:translate3d(-50%,-50%,0) scale(.96);
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+.pick-announcement-show{
+  -webkit-animation:pickAnnouncementInOut 3s ease both;
+  animation:pickAnnouncementInOut 3s ease both;
+}
+@-webkit-keyframes pickAnnouncementInOut{
+  0%{opacity:0;-webkit-transform:translate3d(-50%,-46%,0) scale(.94);transform:translate3d(-50%,-46%,0) scale(.94)}
+  8%,88%{opacity:1;-webkit-transform:translate3d(-50%,-50%,0) scale(1);transform:translate3d(-50%,-50%,0) scale(1)}
+  100%{opacity:0;-webkit-transform:translate3d(-50%,-54%,0) scale(.98);transform:translate3d(-50%,-54%,0) scale(.98)}
+}
+/* Reduce Motion açık iPhone'larda sonuç penceresi animasyonsuz ama görünür kalır. */
+@media(prefers-reduced-motion:reduce){
+  .wheel-wrap canvas{
+    -webkit-transition:-webkit-transform .9s cubic-bezier(.12,.78,.12,1)!important;
+    transition:transform .9s cubic-bezier(.12,.78,.12,1)!important;
+  }
+  .pick-announcement-show{
+    display:block!important;
+    opacity:1!important;
+    -webkit-transform:translate3d(-50%,-50%,0) scale(1)!important;
+    transform:translate3d(-50%,-50%,0) scale(1)!important;
+    -webkit-animation:none!important;
+    animation:none!important;
+  }
+}
