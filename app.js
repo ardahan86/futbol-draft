@@ -751,12 +751,21 @@ async function spinFor(requestedUid,automatic=false,forcedSliceIndex=null){
    const spinAnnouncement={id:`spin_${at}_${uid}`,uid,managerName,result:slice,at,automatic:!!automatic};
    const picks=[...(d.picks||[])];
    const updates={lastSpin:{uid,slice,sliceIndex,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+7300},turnStartedAt:at,updatedAt:serverTimestamp()};
-   if(slice==='KORUMA'){updates.pendingProtection={uid,at,startedAt:at};tx.update(roomRef,updates);return;
-   }else if(slice==='RAKİBE SALDIR'&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
+   // Özel etkileşimler, herhangi bir oyuncu ilk 11'ini tamamladıktan sonra
+   // tüm oyuncular için devre dışı kalır. Sonuç yine duyurulur; etkisi uygulanmaz
+   // ve sıra normal biçimde bir sonraki oyuncuya geçer.
+   // GLOBAL KURAL: Herhangi bir oyuncunun ilk 11'i tamamlandığında,
+   // KORUMA / FUTBOLCU KAYBET / RAKİBE SALDIR tüm oyuncular için etkisizdir.
+   // Bu sonuçlarda işlem/pencere oluşturulmaz; normal sıra ilerletme çalışır.
+   const anySquadComplete=(d.memberOrder||[]).some(id=>starterCount(picks,id)>=11);
+   const specialActionSlices=['KORUMA','FUTBOLCU KAYBET','RAKİBE SALDIR'];
+   const skipSpecialAction=anySquadComplete&&specialActionSlices.includes(slice);
+   if(!skipSpecialAction&&slice==='KORUMA'){updates.pendingProtection={uid,at,startedAt:at};tx.update(roomRef,updates);return;
+   }else if(!skipSpecialAction&&slice==='RAKİBE SALDIR'){
     updates.pendingAttack={uid,at,startedAt:at};
     tx.update(roomRef,updates);
     return;
-   }else if(slice==='FUTBOLCU KAYBET'){
+   }else if(!skipSpecialAction&&slice==='FUTBOLCU KAYBET'){
     const protectedIds=new Set((d.protectedPlayers||[]).map(x=>String(x.playerId)));
     const owned=picks.filter(p=>p.uid===uid&&!protectedIds.has(String(p.id)));
     const lost=owned.length?owned[Math.floor(Math.random()*owned.length)]:null;
