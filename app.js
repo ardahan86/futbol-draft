@@ -538,7 +538,7 @@ function drawWheel(canvasId='wheelCanvas'){
  ctx.beginPath();ctx.arc(cx,cy,r+12,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.beginPath();ctx.arc(cx,cy,Math.min(43,r*.22),0,Math.PI*2);ctx.fillStyle='#071624';ctx.fill();ctx.strokeStyle='#3cf58d';ctx.lineWidth=3;ctx.shadowColor='#24e987';ctx.shadowBlur=12;ctx.stroke();ctx.restore();
 }
-function drawWheelSpin(slice){const c=$('wheelCanvas');const idx=WHEEL_SLICES.indexOf(slice);if(idx<0)return;const a=2*Math.PI/WHEEL_SLICES.length;const center=-Math.PI/2+(idx+.5)*a;const bottomPointer=Math.PI/2;const angle=bottomPointer-center;c.style.transition='transform 3.2s cubic-bezier(.12,.78,.12,1)';c.style.transform=`rotate(${360*5+angle*180/Math.PI}deg)`;setTimeout(()=>{c.style.transition='none';c.style.transform=`rotate(${angle*180/Math.PI}deg)`},3300)}
+function drawWheelSpin(sliceIndex){const c=$('wheelCanvas');const idx=Number.isInteger(Number(sliceIndex))?Number(sliceIndex):-1;if(idx<0||idx>=WHEEL_SLICES.length)return;const a=2*Math.PI/WHEEL_SLICES.length;const center=-Math.PI/2+(idx+.5)*a;const bottomPointer=Math.PI/2;const angle=bottomPointer-center;c.style.transition='transform 3.2s cubic-bezier(.12,.78,.12,1)';c.style.transform=`rotate(${360*5+angle*180/Math.PI}deg)`;setTimeout(()=>{c.style.transition='none';c.style.transform=`rotate(${angle*180/Math.PI}deg)`},3300)}
 function renderRooms(){
  const list=$('roomList');if(!list)return;
  if(!isAdmin()){list.innerHTML='<p class="muted">Odaya yalnızca geçerli oda koduyla katılabilirsin.</p>';return}
@@ -623,7 +623,7 @@ async function resolveAttack(playerId){
 function renderRoom(){
  if(!room)return;
  scheduleTurnTimeout();schedulePostDraftTimeout();renderAttackModal();renderProtectionModal();$('roomView').classList.remove('hidden');$('spinResult').classList.toggle('hidden',room.status==='finished');
- if(room.lastSpin?.at&&room.lastSpin.at!==lastWheelSpinAt){drawWheelSpin(room.lastSpin.slice);lastWheelSpinAt=room.lastSpin.at;spinCooldownUntil=Date.now()+3400;const spinAt=room.lastSpin.at;clearTimeout(spinCooldownTimer);spinCooldownTimer=setTimeout(()=>{if(room?.lastSpin?.at===spinAt){spinCooldownUntil=0;renderRoom()}},3450)}
+ if(room.lastSpin?.at&&room.lastSpin.at!==lastWheelSpinAt){drawWheelSpin(Number.isInteger(room.lastSpin.sliceIndex)?room.lastSpin.sliceIndex:WHEEL_SLICES.indexOf(room.lastSpin.slice));lastWheelSpinAt=room.lastSpin.at;spinCooldownUntil=Date.now()+3400;const spinAt=room.lastSpin.at;clearTimeout(spinCooldownTimer);spinCooldownTimer=setTimeout(()=>{if(room?.lastSpin?.at===spinAt){spinCooldownUntil=0;renderRoom()}},3450)}
  const locked=isActionLocked();clearTimeout(actionLockTimer);actionLockTimer=null;
  if(locked){actionLockTimer=setTimeout(()=>{if(room){renderRoom()}},Math.max(30,Number(room.actionLock.until)-Date.now()+40))}
  $('roomTitle').textContent=room.name||'Çark Futbol Odası';$('roomCode').textContent=room.code||roomId;const memberCount=$('roomMemberCount');if(memberCount){const count=(room.memberOrder||[]).length,capacity=Number(room.capacity||count);memberCount.textContent=`${count}/${capacity} oyuncu odada`;}
@@ -645,8 +645,8 @@ function renderRoom(){
   const expectedOptionCount=WHEEL_SLICES.length+1;
   if(adminWheelSlice.options.length!==expectedOptionCount){
    const previousValue=adminWheelSlice.value;
-   adminWheelSlice.innerHTML='<option value="">Rastgele çevir</option>'+WHEEL_SLICES.map(slice=>`<option value="${esc(slice)}">${esc(slice)}</option>`).join('');
-   if(previousValue&&WHEEL_SLICES.includes(previousValue))adminWheelSlice.value=previousValue;
+   adminWheelSlice.innerHTML='<option value="">Rastgele çevir</option>'+WHEEL_SLICES.map((slice,index)=>`<option value="${index}">${index+1}. ${esc(slice)}</option>`).join('');
+   if(previousValue!==''&&Number.isInteger(Number(previousValue))&&Number(previousValue)>=0&&Number(previousValue)<WHEEL_SLICES.length)adminWheelSlice.value=previousValue;
   }
  }
  if(!isAdmin()&&adminWheelSlice)adminWheelSlice.innerHTML='';
@@ -669,7 +669,7 @@ function renderRoom(){
 }
 function renderPlayerOptions(country){const panel=$('pickPanel');if(panel)panel.classList.remove('hidden');const avail=validPickCandidates(country,room?.picks||[],user?.uid,room?.memberOrder||[]).map(normalizePlayer);$('playerSelect').innerHTML=avail.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.position)}</option>`).join('');$('pickBtn').disabled=!avail.length;$('pickBtn').textContent='Oyuncuyu seç';$('pickBtn').classList.remove('hidden');$('playerPreview').innerHTML=avail.length?playerCard(avail[0]):'<p>Bu takımda boş mevkiye uygun futbolcu yok. Bu el PAS sayılacak.</p>';if(!avail.length){setTimeout(()=>advanceEmptyCountry(country),350)}$('playerSelect').onchange=()=>{$('playerPreview').innerHTML=playerCard(players.find(p=>p.id===$('playerSelect').value))}}
 function playerCard(p){p=normalizePlayer(p||{});return `<div class="player-card"><div class="player-top"><div><b>${esc(p.name)}</b><small>${esc(p.club||p.country)} · ${esc(p.position)}</small></div></div></div>`}
-async function advanceEmptyCountry(club){if(!room||!roomRef)return;try{await runTransaction(db,async tx=>{const s=await tx.get(roomRef);if(!s.exists())return;const d=s.data(),pending=d.pendingPick;if(d.status!=='drafting'||!pending||pending.club!==club||d.memberOrder?.[d.turnIndex%d.memberOrder.length]!==pending.uid)return;const candidates=validPickCandidates(club,d.picks||[],pending.uid,d.memberOrder||[]);if(candidates.length)return;const at=Date.now(),next=nextTurnIndex(d.memberOrder||[],d.picks||[],d.turnIndex);tx.update(roomRef,{pendingPick:null,turnIndex:next,turnStartedAt:at,lastSpin:{...(d.lastSpin||{}),slice:club,at},updatedAt:serverTimestamp()})});}catch(e){console.error('Boş kulüp sonucu ilerletilemedi:',e)}}
+async function advanceEmptyCountry(club){if(!room||!roomRef)return;try{await runTransaction(db,async tx=>{const s=await tx.get(roomRef);if(!s.exists())return;const d=s.data(),pending=d.pendingPick;if(d.status!=='drafting'||!pending||pending.club!==club||d.memberOrder?.[d.turnIndex%d.memberOrder.length]!==pending.uid)return;const candidates=validPickCandidates(club,d.picks||[],pending.uid,d.memberOrder||[]);if(candidates.length)return;const at=Date.now(),next=nextTurnIndex(d.memberOrder||[],d.picks||[],d.turnIndex);tx.update(roomRef,{pendingPick:null,turnIndex:next,turnStartedAt:at,lastSpin:{...(d.lastSpin||{}),slice:club,sliceIndex:WHEEL_SLICES.indexOf(club),at},updatedAt:serverTimestamp()})});}catch(e){console.error('Boş kulüp sonucu ilerletilemedi:',e)}}
 function scheduleTurnTimeout(){
  clearTimeout(draftTimeoutTimer);clearInterval(draftCountdownTimer);
  if(roomInspectionMode||!room||room.status!=='drafting'||!room.memberOrder?.length)return;
@@ -728,8 +728,8 @@ async function expirePostDraftPhase(expectedPhase,startedAt){
  });
  clearInterval(postDraftCountdownTimer);
 }
-async function spin(){if(!user?.uid){msg('Önce giriş yapmalısın.',true);return;}if(!isMyTurn())return;const forcedSlice=isAdmin()?($('adminWheelSlice')?.value||null):null;if(forcedSlice&& !WHEEL_SLICES.includes(forcedSlice)){msg('Geçersiz çark dilimi.',true);return;}await spinFor(user.uid,false,forcedSlice);if($('adminWheelSlice'))$('adminWheelSlice').value=''}
-async function spinFor(requestedUid,automatic=false,forcedSlice=null){
+async function spin(){if(!user?.uid){msg('Önce giriş yapmalısın.',true);return;}if(!isMyTurn())return;const rawIndex=isAdmin()?($('adminWheelSlice')?.value??''):'';const forcedSliceIndex=rawIndex===''?null:Number(rawIndex);if(forcedSliceIndex!==null&&(!Number.isInteger(forcedSliceIndex)||forcedSliceIndex<0||forcedSliceIndex>=WHEEL_SLICES.length)){msg('Geçersiz çark dilimi.',true);return;}await spinFor(user.uid,false,forcedSliceIndex);if($('adminWheelSlice'))$('adminWheelSlice').value=''}
+async function spinFor(requestedUid,automatic=false,forcedSliceIndex=null){
 
  if(!room||!roomRef)return;
  try{
@@ -744,12 +744,13 @@ async function spinFor(requestedUid,automatic=false,forcedSlice=null){
    if(starterCount(d.picks||[],uid)>=11)throw new Error('Bu oyuncunun ilk 11’i tamamlandı.');
    if(automatic&&Date.now()-Number(d.turnStartedAt||0)<25000)throw new Error('Otomatik çevirme süresi henüz dolmadı.');
    if(d.lastSpin?.at&&Date.now()-Number(d.lastSpin.at)<3400)throw new Error('Çarkın durmasını bekle.');
-   if(forcedSlice&&(!isAdmin()||automatic||!WHEEL_SLICES.includes(forcedSlice)))throw new Error('Özel çark seçimi yalnızca admin tarafından manuel kullanılabilir.');
-   const slice=forcedSlice||WHEEL_SLICES[Math.floor(Math.random()*WHEEL_SLICES.length)],at=Date.now();
+   if(forcedSliceIndex!==null&&(!isAdmin()||automatic||!Number.isInteger(forcedSliceIndex)||forcedSliceIndex<0||forcedSliceIndex>=WHEEL_SLICES.length))throw new Error('Özel çark seçimi yalnızca admin tarafından manuel kullanılabilir.');
+   const sliceIndex=forcedSliceIndex===null?Math.floor(Math.random()*WHEEL_SLICES.length):forcedSliceIndex;
+   const slice=WHEEL_SLICES[sliceIndex],at=Date.now();
    const managerName=d.members?.[uid]?.name||'Menajer';
    const spinAnnouncement={id:`spin_${at}_${uid}`,uid,managerName,result:slice,at,automatic:!!automatic};
    const picks=[...(d.picks||[])];
-   const updates={lastSpin:{uid,slice,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+7300},turnStartedAt:at,updatedAt:serverTimestamp()};
+   const updates={lastSpin:{uid,slice,sliceIndex,at,automatic:!!automatic},lastSpinAnnouncement:spinAnnouncement,actionLock:{id:spinAnnouncement.id,kind:'spin',startedAt:at,until:at+7300},turnStartedAt:at,updatedAt:serverTimestamp()};
    if(slice==='KORUMA'){updates.pendingProtection={uid,at,startedAt:at};tx.update(roomRef,updates);return;
    }else if(slice==='RAKİBE SALDIR'&&!((d.memberOrder||[]).some(id=>starterCount(picks,id)>=11))){
     updates.pendingAttack={uid,at,startedAt:at};
