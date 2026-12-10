@@ -12,7 +12,7 @@ const EMAIL_ACTION_URL='https://futboldraft.com.tr';
 const authPersistenceReady=setPersistence(auth,browserLocalPersistence);
 const $=id=>document.getElementById(id);
 const CLUBS=["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Barcelona","Real Madrid","Inter","PSG","Bayern Münih","Manchester City","Arsenal","Liverpool","Atlético Madrid","Juventus","Manchester United","Karma Takım","Chelsea","Napoli"];
-const WHEEL_SLICES=["RAKİBE SALDIR","Galatasaray","KORUMA","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","FUTBOLCU KAYBET","PSG","Fenerbahçe","RAKİBE SALDIR","Manchester City","Bayern Münih","Juventus","Liverpool","Barcelona","KORUMA","KORUMA","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
+const WHEEL_SLICES=["RAKİBE SALDIR","Galatasaray","KORUMA","Arsenal","Atlético Madrid","Beşiktaş","Real Madrid","Inter","FUTBOLCU KAYBET","KORUMA","PSG","Fenerbahçe","RAKİBE SALDIR","Manchester City","Bayern Münih","Juventus","Liverpool","Barcelona","KORUMA","FUTBOLCU KAYBET","Manchester United","Trabzonspor","Karma Takım","Chelsea","Napoli"];
 const CLUB_COLORS = {
   "Galatasaray": "#A90432",
   "Fenerbahçe": "#FFED00",
